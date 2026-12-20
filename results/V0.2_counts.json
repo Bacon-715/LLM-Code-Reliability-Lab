@@ -1,0 +1,444 @@
+{
+  "version": "V0.2",
+  "n": 54,
+  "groups": [
+    {
+      "protocol": "strict",
+      "group": "c2-qwen",
+      "passed": 3,
+      "same_correct": 48,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 0
+    },
+    {
+      "protocol": "strict",
+      "group": "c2-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "c3-qwen",
+      "passed": 3,
+      "same_correct": 48,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 0
+    },
+    {
+      "protocol": "strict",
+      "group": "c3-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "c4-qwen",
+      "passed": 1,
+      "same_correct": 2,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 46
+    },
+    {
+      "protocol": "strict",
+      "group": "c4-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "g2-qwen",
+      "passed": 0,
+      "same_correct": 9,
+      "same_wrong": 0,
+      "split_correct": 17,
+      "split_wrong": 12,
+      "incomplete": 10
+    },
+    {
+      "protocol": "strict",
+      "group": "g2-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "g3-qwen",
+      "passed": 1,
+      "same_correct": 4,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 1,
+      "incomplete": 43
+    },
+    {
+      "protocol": "strict",
+      "group": "g3-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "g4-qwen",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "g4-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "p2-qwen",
+      "passed": 0,
+      "same_correct": 22,
+      "same_wrong": 0,
+      "split_correct": 7,
+      "split_wrong": 13,
+      "incomplete": 6
+    },
+    {
+      "protocol": "strict",
+      "group": "p2-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "p3-qwen",
+      "passed": 1,
+      "same_correct": 33,
+      "same_wrong": 0,
+      "split_correct": 7,
+      "split_wrong": 0,
+      "incomplete": 8
+    },
+    {
+      "protocol": "strict",
+      "group": "p3-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "strict",
+      "group": "p4-qwen",
+      "passed": 1,
+      "same_correct": 13,
+      "same_wrong": 0,
+      "split_correct": 35,
+      "split_wrong": 0,
+      "incomplete": 0
+    },
+    {
+      "protocol": "strict",
+      "group": "p4-yi",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "functional",
+      "group": "c2-qwen",
+      "passed": 3,
+      "same_correct": 48,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 0
+    },
+    {
+      "protocol": "functional",
+      "group": "c2-yi",
+      "passed": 0,
+      "same_correct": 20,
+      "same_wrong": 2,
+      "split_correct": 1,
+      "split_wrong": 22,
+      "incomplete": 3
+    },
+    {
+      "protocol": "functional",
+      "group": "c3-qwen",
+      "passed": 3,
+      "same_correct": 48,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 0
+    },
+    {
+      "protocol": "functional",
+      "group": "c3-yi",
+      "passed": 1,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "functional",
+      "group": "c4-qwen",
+      "passed": 1,
+      "same_correct": 2,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 46
+    },
+    {
+      "protocol": "functional",
+      "group": "c4-yi",
+      "passed": 1,
+      "same_correct": 11,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 13,
+      "incomplete": 24
+    },
+    {
+      "protocol": "functional",
+      "group": "g2-qwen",
+      "passed": 0,
+      "same_correct": 9,
+      "same_wrong": 0,
+      "split_correct": 17,
+      "split_wrong": 12,
+      "incomplete": 10
+    },
+    {
+      "protocol": "functional",
+      "group": "g2-yi",
+      "passed": 1,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "functional",
+      "group": "g3-qwen",
+      "passed": 1,
+      "same_correct": 4,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 1,
+      "incomplete": 43
+    },
+    {
+      "protocol": "functional",
+      "group": "g3-yi",
+      "passed": 0,
+      "same_correct": 6,
+      "same_wrong": 0,
+      "split_correct": 21,
+      "split_wrong": 21,
+      "incomplete": 0
+    },
+    {
+      "protocol": "functional",
+      "group": "g4-qwen",
+      "passed": 0,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "functional",
+      "group": "g4-yi",
+      "passed": 1,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    },
+    {
+      "protocol": "functional",
+      "group": "p2-qwen",
+      "passed": 0,
+      "same_correct": 22,
+      "same_wrong": 0,
+      "split_correct": 7,
+      "split_wrong": 13,
+      "incomplete": 6
+    },
+    {
+      "protocol": "functional",
+      "group": "p2-yi",
+      "passed": 1,
+      "same_correct": 26,
+      "same_wrong": 1,
+      "split_correct": 7,
+      "split_wrong": 3,
+      "incomplete": 11
+    },
+    {
+      "protocol": "functional",
+      "group": "p3-qwen",
+      "passed": 1,
+      "same_correct": 33,
+      "same_wrong": 0,
+      "split_correct": 7,
+      "split_wrong": 0,
+      "incomplete": 8
+    },
+    {
+      "protocol": "functional",
+      "group": "p3-yi",
+      "passed": 1,
+      "same_correct": 12,
+      "same_wrong": 0,
+      "split_correct": 28,
+      "split_wrong": 2,
+      "incomplete": 6
+    },
+    {
+      "protocol": "functional",
+      "group": "p4-qwen",
+      "passed": 1,
+      "same_correct": 13,
+      "same_wrong": 0,
+      "split_correct": 35,
+      "split_wrong": 0,
+      "incomplete": 0
+    },
+    {
+      "protocol": "functional",
+      "group": "p4-yi",
+      "passed": 1,
+      "same_correct": 0,
+      "same_wrong": 0,
+      "split_correct": 0,
+      "split_wrong": 0,
+      "incomplete": 48
+    }
+  ],
+  "programs": {
+    "strict": {
+      "n": 54,
+      "parseable": 30,
+      "public_both": 10,
+      "all50": 7,
+      "valid48": 15,
+      "public_then_wrong": 0,
+      "public_then_incomplete": 3,
+      "public_total": 36,
+      "unique_code": 54,
+      "unique_ast": 29,
+      "correct": 905,
+      "wrong": 210,
+      "compile": 1152,
+      "exception": 234,
+      "timeout": 43,
+      "invalid": 48,
+      "infra": 0,
+      "pair": {
+        "both_correct": 34,
+        "unchanged": 37,
+        "reversed": 0,
+        "incomplete": 91
+      }
+    },
+    "functional": {
+      "n": 54,
+      "parseable": 54,
+      "public_both": 17,
+      "all50": 9,
+      "valid48": 30,
+      "public_then_wrong": 4,
+      "public_then_incomplete": 5,
+      "public_total": 62,
+      "unique_code": 54,
+      "unique_ast": 53,
+      "correct": 1563,
+      "wrong": 472,
+      "compile": 0,
+      "exception": 348,
+      "timeout": 113,
+      "invalid": 96,
+      "infra": 0,
+      "pair": {
+        "both_correct": 57,
+        "unchanged": 72,
+        "reversed": 2,
+        "incomplete": 31
+      }
+    }
+  },
+  "checks": {
+    "strict": {
+      "eligible": [
+        2,
+        96,
+        0
+      ],
+      "all_groups": [
+        18,
+        271,
+        26
+      ]
+    },
+    "functional": {
+      "eligible": [
+        2,
+        96,
+        0
+      ],
+      "all_groups": [
+        18,
+        467,
+        90
+      ]
+    }
+  }
+}

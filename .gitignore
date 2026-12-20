@@ -65,3 +65,5 @@ request.json
 record.json
 *.csv
 !results/V0.1_program_counts.csv
+
+!results/V0.2_counts.json
