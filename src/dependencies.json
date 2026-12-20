@@ -1,0 +1,14 @@
+{
+  "runtime/vulkan.zip": [
+    "https://github.com/ggml-org/llama.cpp/releases/download/b13546/llama-b13546-bin-win-vulkan-x64.zip",
+    "runtime/llama"
+  ],
+  "sandbox/python-3.11.9-wasi_sdk-16.zip": [
+    "https://github.com/brettcannon/cpython-wasi-build/releases/download/v3.11.9/python-3.11.9-wasi_sdk-16.zip",
+    null
+  ],
+  "sandbox/wasmtime-51.0.0-py3-none-win_amd64.whl": [
+    "https://files.pythonhosted.org/packages/8c/77/4ab35eab43a4c333c19b41c6150335444b95cb45069959e3ea73b3b6ad7b/wasmtime-51.0.0-py3-none-win_amd64.whl",
+    "sandbox/vendor"
+  ]
+}

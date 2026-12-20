@@ -1,0 +1,11 @@
+{
+  "engine": "llama.cpp 1.2.0-dev b13546 80d05b1e6",
+  "guest": "CPython 3.11.9 WASI SDK16",
+  "runtime": "wasmtime-py 51.0.0",
+  "weights": "GGUF Q4_K_M",
+  "download_sha256": {
+    "runtime/vulkan.zip": "981893c93f73f1007b223c509b0b9c413bf810b52d29d92515c44be6aec63af6",
+    "sandbox/python-3.11.9-wasi_sdk-16.zip": "6c55ab17c9f46bb9ac225dd177ff029d18a51f3d96af1110484e173ea6837e66",
+    "sandbox/wasmtime-51.0.0-py3-none-win_amd64.whl": "ee0f1c5da515e1b8caaeb755102421a610704777830771d06290fb1e37a9cc49"
+  }
+}

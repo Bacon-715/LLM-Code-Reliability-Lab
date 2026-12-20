@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none';">
+<title>V0.1　生成代码可靠性 · 真实模型联调</title>
+<style>
+:root{--navy:#132f43;--dim:#536779;--teal:#006c60;--line:#d5dfe3;--bg:#f2f6f7;--red:#b64130;--yellow:#8d5109;--off:#ebf4f2;--muted:#e9eef2}
+*{box-sizing:border-box}body{margin:0;color:var(--navy);background:var(--bg);font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif}main,header>section,footer{max-width:1160px;margin:auto;width:93%}header{background:#0e2f43;color:white;padding:34px 0 32px}header>section{position:relative}header b{color:#90ddd2;letter-spacing:1.4px;font:600 13px/1.6 Consolas,monospace}header p{color:#c9dbe3;margin:5px 0 0}h1{margin:8px 0 4px;font-size:clamp(22px,3vw,34px);letter-spacing:-.02em;line-height:1.4}h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:0 0 10px}p{margin:5px 0 12px}main{padding-bottom:12px}.overview{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.panel{margin-top:18px}.card strong{font-size:32px;line-height:1.45;font-weight:700;font-variant-numeric:tabular-nums;display:block;color:var(--teal)}.card span,.sub,small,footer{color:var(--dim);font-size:13px}small{display:block;line-height:1.6}.card span{font-weight:bold}.tag{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:1px}.legend,.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.legend{margin:13px 0}.legend span{font-size:13px;margin-right:10px}.mark{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.bar{height:11px;border-radius:3px;background:#eef1f3;display:flex;min-width:110px;overflow:hidden}.ok{background:#168574}.bad{background:#ce5540}.time{background:#e4a239}.invalid{background:#8179ae}.none{background:#95a6b4}.scroll{overflow-x:auto}table{font-size:14px;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}th,td{border-bottom:1px solid #e2eaed;padding:9px 11px}th{background:#edf3f5;font-size:13px;letter-spacing:.1px;color:#48606b}td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}tr.sel{background:#e8f5f1}tr.active{cursor:pointer}tr.active:hover{background:#eff7f7}td.g{text-align:left;font-weight:600;color:var(--teal)}.badtext{color:var(--red);font-weight:600}.oktext{color:var(--teal);font-weight:600}.dim{color:var(--dim)}.warn{color:var(--yellow)}.note{border-left:4px solid var(--teal);padding:14px 16px;background:var(--off);margin:16px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.filters{margin:12px 0}button,select{max-width:100%;border-radius:6px;min-height:35px;padding:5px 10px;font:inherit;font-size:14px;color:var(--navy);background:#fff;border:1px solid #b5cbcf}button{cursor:pointer}.link{font-family:Consolas,monospace;background:none;color:var(--teal);border:0;font-weight:bold;padding:0;min-height:24px;text-decoration:underline;text-underline-offset:3px}.primary{background:var(--teal);color:#fff;border-color:transparent}pre{background:#f4f7f8;border:1px solid #e4ebef;border-radius:8px;padding:14px 15px;white-space:pre-wrap;font:13px/1.65 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere;max-height:460px;overflow:auto}pre.code{background:#102d40;color:#ecf4f8}.split{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.chips{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.chips button{font:13px Consolas,monospace;width:calc((100% - 44px)/12);min-width:34px;min-height:30px;padding:4px;border:none}.chips button.same_correct{color:#085e53;background:#d8efea}.chips button.same_wrong{color:#962516;background:#ffdfd8}.chips button.different{color:#814a00;background:#ffedc9}.chips button.incomplete{color:#554b84;background:#e8e4f5}.chips button.chosen{box-shadow:inset 0 0 0 2px #12334b}summary{cursor:pointer;font-weight:600;color:var(--teal);margin:12px 0}footer{padding:12px 0 36px}#filemeta{overflow-wrap:anywhere;margin-bottom:10px}#e-summary{font-weight:600;margin-top:16px}button:focus-visible,select:focus-visible{outline:3px solid #e7a937}a{color:var(--teal)}
+@media(max-width:760px){.overview,.split{grid-template-columns:1fr 1fr;gap:9px}.card,.panel{padding:14px}.card strong{font-size:26px}.split{grid-template-columns:minmax(0,1fr)}h2{font-size:18px}.chips button{width:calc((100% - 20px)/6)}.filters{gap:6px}th,td{padding:8px}header{padding:22px 0}}@media print{body{background:#fff}header{background:white;color:var(--navy)}header p,header b{color:var(--dim)}.card,.panel{break-inside:avoid;padding:8px}.filters,#explore,#sources{display:none}main{width:99%}table{font-size:10px}th,td{padding:4px}}
+</style></head>
+<body>
+<header><section><b>V0.1　 /　 REAL MODEL PILOT</b><h1>生成代码可靠性研究 · 真实模型联调</h1><p>排考、集合覆盖与 0-1 背包　 /　 每题每模型独立请求 3 次　 /　 本地 Q4_K_M 量化推理</p></section></header>
+<main>
+<div id="cards" class="overview"></div>
+<section class="panel"><div class="tag">01　/　执行结果</div><h2>三类需求中的实际表现</h2>
+<p class="sub">每组 3 份程序分别运行 48 条隐藏输入。每行共 144 次执行，覆盖同一题的 8 个底例与 6 档阈值。</p>
+<div class="legend" id="legend"></div><div class="scroll"><table><thead><tr><th>需求与模型</th><th>公测通过</th><th>全通过</th><th>隐藏执行构成</th><th>答对</th><th>答错</th><th>超时</th><th>其他</th></tr></thead><tbody id="bygroup"></tbody></table></div>
+<div class="note" id="takeaway"></div><div class="note" id="notes"></div>
+</section>
+<section class="panel" id="explore"><div class="tag">02　/　共同错误与证据</div><h2>三个候选能否一起出错</h2>
+<p class="sub">仅当三个程序均通过两条公开样例时，该组才纳入主分析。每条输入必须三者均返回同一有效布尔值且独立参考与之相反，才计一次共同错误。</p>
+<div class="scroll"><table><thead><tr><th>候选组</th><th>不同源码</th><th>通过公测</th><th>同答正确</th><th>共同错误</th><th>分歧</th><th>不完整</th><th>主分析</th></tr></thead><tbody id="joint"></tbody></table></div>
+<p class="sub">点击候选组展开明细。未纳入组的统计仅用于诊断，表中主分析数值留空。数字方块按底例和阈值顺序排列。</p>
+<div class="filters"><select id="pick" aria-label="选择候选组"></select><select id="kind" aria-label="筛选结果"><option value="all">全部 48 条</option><option value="same_wrong">共同错误</option><option value="different">分歧</option><option value="incomplete">不完整</option><option value="same_correct">同答正确</option></select><span id="ncase" class="sub"></span></div>
+<div id="chips" class="chips"></div><div id="e-summary"></div><p id="e-detail"></p>
+<div class="split" id="ev"><div><h3>本条输入</h3><pre id="case"></pre></div><div><h3>独立参考与核验状态</h3><pre id="proof"></pre></div></div>
+</section>
+<section class="panel" id="sources"><div class="tag">03　/　原始记录</div><h2>从 18 份回复追溯到每次执行</h2>
+<p class="sub">选择任务查看未修改的原文、实际执行的源码、题面与逐例结果。预览区只显示文本。</p>
+<div class="filters"><select id="cand" aria-label="任务号"></select><select id="mode" aria-label="预览方式"><option value="raw">原始回复</option><option value="source">执行源码</option><option value="extracted">补充检查所用代码</option><option value="prompt">题面</option><option value="logs">50 条执行记录</option></select></div>
+<div id="filemeta" class="sub"></div><pre id="code" class="code"></pre>
+<details><summary>查看全部程序的测试成绩</summary><div class="scroll"><table><thead><tr><th>任务号</th><th>公开答对</th><th>隐藏答对</th><th>答错</th><th>超时</th><th>其他</th><th>输出 token</th><th>请求秒</th></tr></thead><tbody id="all"></tbody></table></div></details>
+</section>
+<section class="panel" id="alternative"><div class="tag">04　/　探索性复跑</div><h2>格式不合规和代码答错各有多少</h2>
+<p class="sub">看到部分回复带有说明后，追加单代码块提取检查。只从含唯一完整 Python 或无语言标记代码块的回复中取块内文本，不修改算法。未改变的源码直接沿用主实验记录。下表不回填主实验。</p>
+<p id="alt-summary"></p><div class="scroll"><table><thead><tr><th>补充提取的任务</th><th>公测答对</th><th>隐藏答对</th><th>布尔答错</th><th>超时</th><th>其他</th></tr></thead><tbody id="alt-rows"></tbody></table></div>
+<p class="note" id="alt-explain"></p></section>
+<section class="panel"><div class="tag">05　/　成本与复现</div><h2>本地单模型推理与隔离执行</h2>
+<div class="scroll"><table><thead><tr><th>实际模型</th><th>输入 token</th><th>输出 token</th><th>启动秒</th><th>请求合计秒</th><th>整卡峰值 MiB</th></tr></thead><tbody id="performance"></tbody></table></div>
+<p class="sub">显存每约 0.5 秒采样一次，包含桌面及其他应用占用。请求合计不含下载、模型加载和代码执行。</p>
+<div id="audit" class="note"></div><details><summary>查看统计口径和结论边界</summary>
+<p>每份代码先独立生成并封存。仅剥除完整包裹回复的一层代码围栏。没有修复或选优补采。原文、源码、请求、响应和执行日志均保留校验值。</p>
+<p>每次执行使用单独的 CPython 3.11.9 WASI 实例，只传入一份代码和一个输入。每例约 2 秒 CPU 时间、6 秒实际时间和 512 MiB 线性内存。超时、异常、输入修改和非布尔返回均不算作布尔答错。</p>
+<p>精确参考用于事后评分。限额核验的 UNKNOWN 只表示当前未决。每个候选组仅来自一个模型，一致输出不能证明程序实现彼此独立。单个输入的观察数也不等于独立缺陷的数量。</p>
+<p>此次只覆盖三个基础规格，采用已有的量化权重。原计划全精度快照与两份量化文件之间缺少逐版本对应证明。本批用于流程联调，不据此给模型排综合名次或验证调度算法优越性。</p></details>
+</section></main><footer id="footer"></footer>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+const $=id=>document.getElementById(id),D=JSON.parse($('payload').textContent),M=D.m,P=D.programs,G=D.groups,keys=Object.keys(G);
+const family={g1:'排考',c1:'集合覆盖',p1:'0-1 背包'},model={qwen:'Qwen',yi:'Yi'},kind={same_wrong:'共同错误',same_correct:'同答正确',different:'分歧',incomplete:'不完整'};
+const resultName=x=>({candidate_timeout:'超时',candidate_error:'程序异常',invalid_output:'无效输出',infra_error:'环境异常',missing:'缺失',true:'True',false:'False'})[String(x)]||String(x);
+const txt=(id,x)=>$(id).textContent=x;
+function node(name,cl,content){let n=document.createElement(name);if(cl)n.className=cl;if(content!==undefined)n.textContent=content;return n}
+function addRow(id,items){let tr=node('tr');for(let cell of items){let td=node('td');if(cell instanceof Node)td.append(cell);else td.textContent=cell;tr.append(td)}$(id).append(tr);return tr}
+function card(title,v,sub){let c=node('div','card');c.append(node('span','',title),node('strong','',v),node('small','',sub));$('cards').append(c)}
+function total(arr,get){return arr.reduce((x,y)=>x+get(y),0)}
+function cls(v){return node('span',v?'badtext':'dim',v)}
+function primary(id,fn){let b=node('button','link',id);b.addEventListener('click',fn);return b}
+function options(id,arr){for(let c of arr)$(id).add(new Option(c,c))}
+const eligible=M.eligible_counts, same=eligible?eligible.same_correct+eligible.same_wrong:0;
+card('真实原始回复',M.programs+' / 18',M.n_distinct_code+' 份不同源码 · '+M.n_distinct_asts+' 种可解析语法树');
+card('两条公测均通过',M.public_pass+' / 18','两条公开样例共 '+M.public_cases_correct+' / 36 次答对');
+card('全部 50 条均通过',M.full_pass+' / 18','隐藏输入答对 '+M.hidden.correct+' / 864 次');
+card('合格组内共同错误',same?(eligible.same_wrong+' / '+same):'不适用',M.eligible_groups+' / 6 组合格 · 分母为有效同答输入');
+const colors=[['ok','答对'],['bad','布尔答错'],['time','超时'],['invalid','异常或无效'],['none','环境或缺失']];
+for(let [style,label] of colors){let tag=node('span');tag.append(node('i','mark '+style),document.createTextNode(label));$('legend').append(tag)}
+const jrows={};
+for(let g of keys){
+ let x=G[g],ps=P.filter(z=>z.group===g),s=key=>total(ps,t=>t.hidden[key]);
+ let counts=[s('correct'),s('wrong'),s('candidate_timeout'),s('candidate_error')+s('invalid_output'),s('infra_error')+s('missing')];
+ let bar=node('div','bar');counts.forEach((n,i)=>{if(n){let c=node('span',colors[i][0]);c.style.width=n/144*100+'%';c.title=colors[i][1]+' '+n;bar.append(c)}});
+ addRow('bygroup',[family[x.task]+' · '+model[x.model],x.n_public_pass+' / 3',ps.filter(p=>p.all_50).length+' / 3',bar,counts[0],cls(counts[1]),counts[2],counts[3]+counts[4]]);
+ let v=k=>x.eligible?(x.observed[k]||0):'—';
+ let row=addRow('joint',[primary(g,()=>choose(g)),x.distinct_code+' / 3',x.n_public_pass+' / 3',v('same_correct'),x.eligible?cls(v('same_wrong')):'—',v('different'),v('incomplete'),node('span',x.eligible?'oktext':'dim',x.eligible?'纳入':'排除')]);
+ row.className='active';row.onclick=()=>choose(g);jrows[g]=row;
+}
+let noted=M.hidden.correct+M.hidden.wrong;
+txt('takeaway','864 次隐藏执行中，'+noted+' 次返回有效布尔值，'+M.hidden.wrong+' 次明确答错，'+M.hidden.candidate_timeout+' 次超时，'+(864-noted-M.hidden.candidate_timeout)+' 次出现其他无效或缺失。通过公测的 '+M.public_pass+' 份程序中，'+M.pass_public_with_bool_error+' 份有隐藏布尔错误，'+M.pass_public_with_unresolved+' 份至少有一条隐藏输入未能获得有效布尔值。这两类程序可能重叠。');
+if(D.notes)txt('notes',D.notes);else $('notes').hidden=true;
+options('pick',keys);options('cand',P.map(x=>x.id));
+function choose(k){$('pick').value=k;$('kind').value='all';draw()}
+function draw(){
+ const g=$('pick').value,s=$('kind').value;
+ for(let [name,r] of Object.entries(jrows))r.classList.toggle('sel',name===g);
+ $('chips').replaceChildren();let a=G[g].detail.filter(x=>s==='all'||s===x.kind);txt('ncase',a.length+' 条 · '+(G[g].eligible?'纳入主分析':'仅供诊断'));$('ev').hidden=!a.length;$('ev').style.display=a.length?'':'none';
+ if(!a.length){txt('e-summary','当前筛选没有记录');txt('e-detail','');return}
+ const open=x=>{
+   let idx=G[g].detail.findIndex(y=>x.id===y.id);
+   for(let b of $('chips').children)b.classList.toggle('chosen',b.title.startsWith(x.id+' '));
+   txt('e-summary',g+'   /   '+x.id+'　'+kind[x.kind]+(x.eligible?'':'（仅诊断）'));
+   txt('e-detail',x.values.map((v,i)=>'候选 '+(i+1)+'  '+resultName(v)).join('　 ·　 '));
+   txt('case',JSON.stringify(D.cases[x.id],null,2));
+   let witness=x.expected?'\n可行方案　'+JSON.stringify(D.witnesses[x.id])+'\n'+({g1:'各考试的时段编号',c1:'所选方案的下标',p1:'所选物品的下标'})[G[g].task]:'\n独立参考与整数规划均判定为无解。';
+   txt('proof','参考答案　'+resultName(x.expected)+witness+'\n\n限额核验　'+x.verifier+'  /  '+x.nodes+' 个节点\n'+(x.verifier==='UNKNOWN'?'限额用尽，未能独立确认。':'限额核验与独立参考一致。'));
+ };
+ for(let x of a){let b=node('button',x.kind,String(G[g].detail.indexOf(x)+1).padStart(2,'0'));b.title=x.id+' '+kind[x.kind];b.onclick=()=>open(x);$('chips').append(b)}
+ open(a.find(x=>x.kind==='same_wrong')||a.find(x=>x.kind!=='same_correct')||a[0])
+}
+$('pick').onchange=()=>choose($('pick').value);$('kind').onchange=draw;
+choose(keys.find(k=>G[k].eligible&&G[k].wrong_ids.length)||keys.find(k=>G[k].eligible)||keys[0]);
+function source(){
+ const c=P.find(z=>z.id===$('cand').value),key=$('mode').value;
+ txt('filemeta',c.utc+'　种子 '+c.seed+'　输出 '+c.out_tokens+' token　'+(c.handling==='as_received'?'未剥除围栏':'已剥除一对外围代码围栏')+'　原文 SHA-256  '+c.source_sha256);
+ txt('code',key==='logs'?JSON.stringify(c.logs,null,2):c[key])
+}
+$('mode').onchange=source;$('cand').onchange=source;source();
+for(let x of P){
+ const h=x.hidden;
+ addRow('all',[primary(x.id,()=>{$('cand').value=x.id;$('mode').value='raw';source();$('sources').scrollIntoView({block:'start'})}),x.public_ok+' / 2',h.correct,cls(h.wrong),h.candidate_timeout,48-h.correct-h.wrong-h.candidate_timeout,x.out_tokens,x.seconds])
+}
+for(let k of ['qwen','yi']){let p=M.stats[k];addRow('performance',[k==='qwen'?'Qwen2.5-Coder-7B-Instruct':'Yi-Coder-9B-Chat',p.input_tokens,p.output_tokens,p.startup_s,p.total_s,p.peak_device_mib??'无采样'])}
+txt('audit',D.n_guards+' 项运行检查通过。手写对照程序通过 '+D.calibrated+' 条输入，独立整数规划复核了该批全部参考答案。'+(D.rechecks.length?D.rechecks.map(q=>q.group+' 复跑 '+q.cases+' 次执行，'+q.nonidentical_jobs.length+' 份程序存在输出或状态差异。').join(''):'')+(Object.keys(M.settings_alerts).length?'请检查采样设置差异 '+JSON.stringify(M.settings_alerts):'回复中的种子和采样参数已核对。'));
+if(D.alt){
+ let a=D.alt; txt('alt-summary','补充提取 '+a.changed+' 份，额外执行 '+a.extra_runs+' 次。合并未改变的记录后，18 份中 '+a.public_pass+' 份通过两条公测，'+a.full_pass+' 份通过全部 50 条输入。');
+ for(let [k,v] of Object.entries(a.programs))if(v.extracted){let h=v.hidden,c=h.correct||0,w=h.wrong||0,t=h.candidate_timeout||0;addRow('alt-rows',[k,v.public_ok+' / 2',c,cls(w),t,48-c-w-t])}
+ let h=a.hidden;txt('alt-explain','同一批 864 个隐藏执行位置按补充口径计，答对 '+(h.correct||0)+' 次，布尔答错 '+(h.wrong||0)+' 次，超时 '+(h.candidate_timeout||0)+' 次。纳入 '+a.eligible_groups+' 组，发现的共同错误输入数为 '+(a.common_wrong??'不适用')+'。本检查是看到输出格式后追加的诊断，不用于模型能力排名。')
+}else $('alternative').hidden=true;
+txt('footer','批次 '+M.batch+'　/　联调分析　/　仅供研究组复核　/　数据已嵌入本页，可离线查阅。')
+</script></body></html>

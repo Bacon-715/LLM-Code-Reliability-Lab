@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Preserve the exact byte digest of the frozen Windows manifest.
+/data/V0.1_pilot_jobs.jsonl -text whitespace=cr-at-eol
+/results/V0.1_program_counts.csv -text
