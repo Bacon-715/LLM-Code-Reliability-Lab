@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 410" width="1080" height="410" role="img" aria-labelledby="title desc">
+<title id="title">V0.4 五种方法的程序级检出对照</title>
+<desc id="desc">同样的十八份程序，各方法执行十二个隐藏位置。全样本中边界检出十四份，公测通过子集五种方法检出相同的三份。</desc>
+<rect width="1080" height="410" rx="18" fill="#f3f7fa"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#18314b">
+<text x="38" y="40" font-size="16" font-weight="bold" fill="#087366">V0.4　 /　需求驱动测试</text>
+<text x="38" y="85" font-size="29" font-weight="bold">同样测试 12 次，能检出多少份错误程序？</text>
+<text x="1040" y="79" text-anchor="end" font-size="16" fill="#52677a">功能口径　·　三道开发题</text>
+<rect x="26" y="108" width="1028" height="244" rx="12" fill="white"/>
+<g font-size="16" fill="#536979"><text x="50" y="141">方法</text><text x="192" y="141">全部候选中的检出数</text><text x="730" y="141">公测通过后</text><text x="900" y="141">无效位置</text></g>
+<text x="50" y="175" font-size="18">随机</text>
+<rect x="192" y="161" width="390" height="15" rx="4" fill="#e6edf3"/>
+<rect x="192" y="161" width="281.7" height="15" rx="4" fill="#5a7691"/>
+<g font-size="18" font-weight="bold">
+<text x="604" y="175">13 / 18</text>
+<text x="751" y="175">3 / 6</text>
+<text x="900" y="175">15 / 216</text></g>
+<text x="50" y="213" font-size="18">边界</text>
+<rect x="192" y="199" width="390" height="15" rx="4" fill="#e6edf3"/>
+<rect x="192" y="199" width="303.3" height="15" rx="4" fill="#066f61"/>
+<g font-size="18" font-weight="bold">
+<text x="604" y="213">14 / 18</text>
+<text x="751" y="213">3 / 6</text>
+<text x="900" y="213">10 / 216</text></g>
+<text x="50" y="251" font-size="18">单调性</text>
+<rect x="192" y="237" width="390" height="15" rx="4" fill="#e6edf3"/>
+<rect x="192" y="237" width="260.0" height="15" rx="4" fill="#7757a7"/>
+<g font-size="18" font-weight="bold">
+<text x="604" y="251">12 / 18</text>
+<text x="751" y="251">3 / 6</text>
+<text x="900" y="251">20 / 216</text></g>
+<text x="50" y="289" font-size="18">约束翻转</text>
+<rect x="192" y="275" width="390" height="15" rx="4" fill="#e6edf3"/>
+<rect x="192" y="275" width="281.7" height="15" rx="4" fill="#b75b24"/>
+<g font-size="18" font-weight="bold">
+<text x="604" y="289">13 / 18</text>
+<text x="751" y="289">3 / 6</text>
+<text x="900" y="289">30 / 216</text></g>
+<text x="50" y="327" font-size="18">混合</text>
+<rect x="192" y="313" width="390" height="15" rx="4" fill="#e6edf3"/>
+<rect x="192" y="313" width="281.7" height="15" rx="4" fill="#2b639f"/>
+<g font-size="18" font-weight="bold">
+<text x="604" y="327">13 / 18</text>
+<text x="751" y="327">3 / 6</text>
+<text x="900" y="327">22 / 216</text></g>
+<text x="38" y="387" font-size="16" fill="#506579">检出按至少一次布尔误答的候选计数。无效位置按全体执行计数，仍占预算。未检出不能证明程序正确。</text>
+</g></svg>

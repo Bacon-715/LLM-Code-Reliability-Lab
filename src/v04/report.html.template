@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>V0.4 · 需求驱动测试与等预算对照实验</title>
+<style>
+:root{--navy:#142e47;--sub:#51677d;--line:#dae4eb;--teal:#057163;--bg:#f3f6f9}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:white}.wrap,main{width:min(1152px,93%);margin:auto}
+.wrap,.row,.controls,.legend,.pick,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.row{justify-content:space-between}.wrap{padding:15px 0;font-weight:650;letter-spacing:.075em;font-size:13px}
+header span{color:#b0e7de}header em{font-style:normal;border:1px solid #609285;color:#b0e7de;margin-left:12px;padding:3px 7px;border-radius:5px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,3vw,34px);line-height:1.36;margin:7px 0 10px}h2{font-size:18px}h3{font-size:16px}
+p,small,.sub{color:var(--sub)}p{margin:6px 0;font-size:14px}.label{color:var(--teal);font-size:13px;font-weight:650;letter-spacing:.08em}
+.hero{padding:24px 0 17px}.controls{margin-top:17px;gap:18px}.pick{font-size:13px;gap:8px}.tabs{background:#e1e9f0;gap:1px;padding:3px;border-radius:8px}
+button,select{cursor:pointer;font:inherit;font-size:13px;color:inherit;border:0;padding:6px 12px;background:transparent;border-radius:6px}
+select{border:1px solid #bccfda;background:white}button[aria-pressed=true]{background:white;font-weight:650;box-shadow:0 1px 3px #40587324;color:#154d7b}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2d79dd;outline-offset:1px}
+.stats,.card{background:white;border-radius:14px;border:1px solid var(--line);margin-bottom:16px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 0}.stat{padding:0 22px}.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;font-size:30px;line-height:1.45}.stat i{font-size:16px;font-weight:500;color:var(--sub);font-style:normal}.stat:nth-child(2) b{color:var(--teal)}
+.card{padding:20px 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bar{display:grid;grid-template-columns:90px 1fr 62px 40px;align-items:center;gap:10px;height:40px;font-size:14px;white-space:nowrap}
+.bar.head{height:28px;font-size:12px;color:var(--sub);margin-top:10px}.bar span:nth-last-child(-n+2){text-align:right}
+.track{height:13px;border-radius:3px;background:#eaf0f4}.fill{height:100%;display:block;border-radius:3px}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:10px}
+.note{background:#edf7f5;border-left:3px solid #108879;border-radius:0 9px 9px 0;padding:10px 13px;margin-top:13px;font-size:13px;color:#16584f}
+figure svg{display:block;width:100%;max-height:230px}.legend{justify-content:center;gap:13px;font-size:12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;margin-top:12px;text-align:right}
+td,th{padding:9px 10px;border-bottom:1px solid #e5edf3}td:first-child,th:first-child{text-align:left}
+th{background:#f2f6f9;color:var(--sub);font-size:12px;font-weight:600}tr:last-child td{border-bottom:none}
+.tag{font-size:12px;padding:4px 10px;background:#edf3f7;color:#405b72;border-radius:15px}
+#match{margin:12px 0 0}.badge{font-size:12px;letter-spacing:.06em;color:var(--teal);margin-right:9px}
+details{margin-top:12px}summary{cursor:pointer;font-size:13px;font-weight:600;color:#23537a}li{margin:5px 0}ol{padding-left:21px;margin-bottom:5px}footer{color:var(--sub);font-size:12px;padding:6px 0 25px}
+@media(max-width:910px){.grid{grid-template-columns:1fr;gap:0}.card{padding:17px}.stat{padding:0 14px}.stats small{font-size:12px}}
+@media(max-width:680px){.wrap>span{display:none}.wrap{font-size:12px}.controls{gap:8px}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stat:nth-child(3){border:0}.stat b{font-size:25px}.stat i{font-size:14px}.stat{font-size:13px;padding:0 12px}.hero{padding:18px 0}.bar{grid-template-columns:72px 1fr 51px 26px;gap:6px;font-size:12px;height:34px}.card{padding:14px}h2{font-size:16px}button,select{font-size:12px;padding:6px 9px}.legend{gap:9px}.row{gap:7px}}
+@media print{main{width:100%}body{background:white}.grid{display:block}.card,.stats{break-inside:avoid}.scroll{overflow:visible}*{print-color-adjust:exact}}
+</style></head>
+<body><header><div class="wrap"><div>LLM CODE RELIABILITY LAB <em>V0.4</em></div><span>离线报告　/　开发试评</span></div></header>
+<main><div class="hero"><div class="label">开发试评　/　3 道新题 · 2 款模型 · 18 份真实回答</div>
+<h1>同样测试 12 次，哪种方法能检出更多错误程序？</h1>
+<p>每种方法对同一份程序执行 12 个隐藏输入。至少一次布尔误答即计为检出，未返回有效布尔值仍占用预算。</p>
+<div class="controls"><div class="pick">评价口径<div class="tabs"><button data-p="F">F　功能</button><button data-p="S">S　严格交付</button></div></div>
+<div class="pick">样本范围<div class="tabs"><button data-s="all">全部候选</button><button data-s="public">公测通过</button></div></div><small id="context"></small></div>
+</div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="grid">
+<section class="card"><div class="row"><h2><span class="badge">01</span>检出程序数</h2><span class="tag" id="size"></span></div><div id="bars"></div><div id="conclusion" class="note"></div></section>
+<section class="card"><div class="row"><h2><span class="badge">02</span>预算与累计检出</h2><div class="tabs"><button data-line="curve">固定顺序</button><button data-line="permuted">顺序均值</button></div></div>
+<figure id="plot"></figure><p id="plotnote"></p><details><summary>查看各预算的数值</summary><div id="curves"></div></details></section>
+</div>
+<section class="card"><div class="row"><h2><span class="badge">03</span>无效返回会改变方法排序吗？</h2><span class="tag">补充分析</span></div>
+<div id="counts"></div><p id="sensitivity"></p></section>
+<div class="grid"><section class="card"><h2><span class="badge">04</span>分别按题目和模型看</h2><div id="strata"></div><p>两种分组使用同一批程序。并集按程序去重。</p></section>
+<section class="card"><h2><span class="badge">05</span>检出集合与组合回放</h2>
+<div class="pick" id="match"></div><div id="intersection"></div><div class="note" id="playback"></div><p>回放固定的 M、T 输入，未增加独立观测。实际混合组使用另行生成的输入。</p></section></div>
+<section class="card"><div class="row"><h2><span class="badge">06</span>只看输出关系时，哪些错误会被遗漏？</h2><span class="tag">按配对计数</span></div>
+<p>M 只对严格为真、宽松为假告警。T 只对已证明应翻转、实际输出相同的情形告警。两端均有效且至少一端误答才计入分母。</p>
+<div id="pairs"></div><div class="note" id="blind"></div>
+<p>翻转构造需要题型证明。两组输入不同，不能据此断言普遍优势。即使应当翻转，两端答案同时答反也能绕过仅检查是否相同的规则。</p></section>
+<section class="card"><h2><span class="badge">07</span>如何解读本轮结果</h2>
+<ol><li>主分析固定使用 F 口径。全部候选中边界检出 14 份，独立混合组检出 13 份。公测通过的 6 份中，五种方法检出相同的 3 份。</li>
+<li>各题同一模型的三次请求为一组。六组中没有一组三份都通过公测，合格组的共同错误率无法估计。未筛选组有 29 个全体同错位置。</li>
+<li>下一轮先从题目条件证明哪些输入必须改变答案，用新的题目、多套独立种子和更强模型检验小预算下的增益。</li></ol>
+<details id="design"><summary>实验设置、生成成本和执行复核</summary>
+<p>本地 Qwen2.5-Coder-7B-Instruct 与 Yi-Coder-9B-Chat，均为 Q4_K_M。每题每模型固定 3 次请求。2 个公开样例单列。R 随机、B 边界各 12 个输入。M、T 各 6 对。H 为 3 对 M 加 3 对 T。每对占两个位置。</p>
+<p>F 可提取唯一可识别的代码块，S 只剥离包住整份回答的围栏。CPython 3.11.9 WASI，每次新实例，CPU 2 秒，墙钟 6 秒，线性内存 512 MiB。</p>
+<div id="expense"></div><p>成本按三题合计，未计入边界模板的人工设计。原始 1,674 次物理执行经另一次隔离复核，行为一致。复跑不增加样本量。</p></details></section>
+<footer>LLM Code Reliability Lab　/　仅含汇总计数。未检出不能证明程序正确。本轮不作为独立盲测。</footer></main>
+<script type="application/json" id="counts-data">@@METRICS@@</script>
+<script>
+"use strict";
+const $=x=>document.getElementById(x), put=(x,v)=>{$(x).innerHTML=v}, D=JSON.parse($("counts-data").textContent),N=D.names,K=Object.keys(N);
+const G={g5:"间隔排考",c5:"依赖覆盖",p5:"必选类别背包",qwen:"Qwen",yi:"Yi"},color=m=>D.colors[K.indexOf(m)],dot=m=>'<i class="dot" style="background:'+color(m)+'"></i>';
+const table=(cols,rows)=>'<div class="scroll"><table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const fraction=(n,d)=>d?(n/d*100).toFixed(1)+"%":"无法计算",metric=(a,b,c,t)=>'<div class="stat">'+a+'<b>'+b+' <i>/ '+c+'</i></b><small>'+t+'</small></div>';
+let p="F",s="all",line="curve",a="B",b="H",v;
+function refreshButtons(){
+ for(const [key,x] of [["p",p],["s",s],["line",line]])document.querySelectorAll("[data-"+key+"]").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset[key]===x)));
+}
+function chart(){
+ const values=K.map(m=>v.methods[m][line]),x=i=>36+88*i,y=t=>188-161*t/v.n;
+ let code='<svg viewBox="0 0 510 224" role="img" aria-label="每种方法在不同执行预算下的累计检出程序数"><g text-anchor="middle" fill="#52677a" font-size="12">';
+ const step=v.n===18?3:v.n===6?2:1;
+ for(let j=0;j<=v.n;j+=step)code+='<line x1="36" x2="476" y1="'+y(j)+'" y2="'+y(j)+'" stroke="#d9e4eb" stroke-dasharray="4 3"/><text x="19" y="'+(y(j)+4)+'">'+j+"</text>";
+ for(let i=0;i<6;i++)code+='<text x="'+x(i)+'" y="211">'+(i+1)*2+'</text>';
+ K.forEach((m,index)=>{
+  const d=values[index],offset=3*(index-2);
+  code+='<polyline stroke="'+color(m)+'" stroke-width="2.2" stroke-linejoin="round" fill="none" points="'+d.map((val,i)=>(x(i)+offset)+','+y(val)).join(" ")+'"/>';
+  code+=d.map((val,i)=>'<circle cx="'+(x(i)+offset)+'" cy="'+y(val)+'" r="3.5" fill="'+color(m)+'" stroke="white"><title>'+N[m]+" · "+(i+1)*2+" 次 · "+val+" 份</title></circle>").join("");
+ });
+ put("plot",code+'</g></svg><div class="legend">'+K.map(m=>'<span>'+dot(m)+N[m]+"</span>").join("")+"</div>");
+ $("plotnote").textContent=line==="curve"?"横轴为每种方法的测试次数，纵轴为检出程序数。按预定次序回放。":"固定测试套内打乱顺序的期望。M、T、H 按完整配对打乱。";
+ put("curves",table(["方法",2,4,6,8,10,12],K.map((m,i)=>[N[m],...values[i]])));
+}
+function compare(){
+ const sel=(id,c)=>'<select aria-label="对照方法 '+id+'" id="'+id+'">'+K.map(m=>'<option value="'+m+'" '+(c===m?'selected':'')+'>'+N[m]+'</option>').join("")+'</select>';
+ put("match",sel("A",a)+" 与 "+sel("B",b));
+ let both=0;for(const [k,n] of Object.entries(v.patterns))if(k.includes(a)&&k.includes(b))both+=n;
+ const l=v.methods[a].count-both,r=v.methods[b].count-both;
+ put("intersection",table(["仅"+N[a],"共同检出","仅"+N[b],"均未检出"],[[l,both,r,v.n-l-r-both]]));
+}
+function render(){
+ v=D.scopes[p+"_"+s];refreshButtons();
+ const n=v.n,t=v.methods,all=D.scopes[p+"_all"],p0=D.scopes[p+"_public"];
+ $("context").textContent=p==="F"?"允许提取唯一代码块，不修改程序。":"原批次有 9 份回答含额外说明，未能直接编译。";
+ put("stats",metric("候选程序",n,all.n,s==="all"?"其中 "+p0.n+" 份通过公测":"两条公测都正确")+metric("合计检出",v.union,n,"按程序去重 · "+fraction(v.union,n))+metric("布尔误答",v.wrong,v.valid,"分母为有效隐藏返回")+metric("无效返回",v.missing,n*60,"计入预算 · 单列统计"));
+ $("size").textContent="每种方法 "+12*n+" 个位置";
+ put("bars",'<div class="bar head"><span>方法</span><span></span><span>检出</span><span>独有</span></div>'+K.map(m=>'<div class="bar"><span>'+dot(m)+N[m]+'</span><div class="track"><i class="fill" style="width:'+100*t[m].count/n+'%;background:'+color(m)+'"></i></div><span><b>'+t[m].count+'</b> / '+n+'</span><span>'+t[m].unique+'</span></div>').join(""));
+ const leaders=K.filter(m=>t[m].count===v.union);
+ $("conclusion").textContent=leaders.length===5?"五种方法检出了同样的 "+v.union+" 份程序。":leaders.map(m=>N[m]).join("、")+"覆盖了本组全部 "+v.union+" 份已发现布尔误答的程序。";
+ chart();compare();
+ put("counts",table(["方法","检出 / "+n,"误答 / 有效返回","无效返回","12 次均有效","完整子集 / "+v.complete,"误答或无效 / "+n,"CPU 秒"],K.map(m=>{
+  const q=t[m];return [dot(m)+N[m],q.count,q.wrong+" / "+q.valid,q.missing,q.all_valid,q.complete,q.any_issue,(q.cpu_ms/1000).toFixed(2)]
+ })));
+ $("sensitivity").textContent="完整子集只含五种方法共 60 次均有布尔返回的 "+v.complete+" 份程序。完整子集和计入无效的结果用于检查异常的影响，未改变主指标。";
+ put("strata",table(["分组","样本","随机","边界","单调","翻转","混合","并集"],Object.entries(v.groups).map(([k,x])=>[G[k],x.n,...x.detected,x.union])));
+ $("playback").textContent="从已有 M、T 各选三对，400 种组合平均检出 "+v.replay.mean+" 份，范围 "+v.replay.low+" 至 "+v.replay.high+" 份。独立混合组检出 "+t.H.count+" 份。";
+ put("pairs",table(["关系","总对数","可判","未决","含误答的可判对","告警","漏报","告警检出比例","告警程序"],Object.entries(v.relations).map(([k,q])=>[({M:"单调性",T:"约束翻转",HM:"混合 · 单调性",HT:"混合 · 约束翻转"})[k],q.total,q.valid,q.unresolved,q.positive,q.alerts,q.missed,fraction(q.alerts,q.positive),q.programs])));
+ const r=v.relations.M;
+ $("blind").textContent="事后复核发现，单调性组漏报 "+r.missed+" 对，其中 "+r.unchanged+" 对的正确答案应发生变化，程序却保持相同输出。另有 "+r.stable_wrong+" 对的正确答案相同，程序两端都答错。";
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const d=b.dataset;if(d.line){line=d.line;refreshButtons();chart()}else{p=d.p||p;s=d.s||s;render()}
+});
+document.addEventListener("change",e=>{
+ const k=e.target.id,m=e.target.value;
+ if(k==="A"){if(m===b)b=a;a=m}else if(k==="B"){if(m===a)a=b;b=m}else{return}compare();
+});
+put("expense",table(["方法","输入","有解","去重重试","生成 ms","双判据核验 ms"],K.map(m=>{const x=D.costs[m];return [N[m],x.inputs,x.positive,x.rejects,(x.generation_us/1000).toFixed(3),(x.verification_us/1000).toFixed(3)]})));
+render();
+</script>
+</body></html>

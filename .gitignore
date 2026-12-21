@@ -74,3 +74,9 @@ evidence/
 order/
 replay/
 .ruff_cache/
+
+# V0.4 distribution is limited to numeric summaries and a regenerated report.
+!/results/V0.4_counts.json
+!/docs/V0.4_report.html
+plan/
+recheck/
