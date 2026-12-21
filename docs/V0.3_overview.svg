@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 368" width="1080" height="368" role="img" aria-labelledby="heading summary">
+<title id="heading">V0.3 可靠性基线 · V0.2 功能口径</title>
+<desc id="summary">公测后失败按程序计数，候选组的投票结果另列。合格组只覆盖集合覆盖题。</desc>
+<rect width="1080" height="368" rx="16" fill="#102D43"/>
+<g font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="36" y="46" font-size="21" fill="white" font-weight="bold">V0.3　生成代码可靠性基线</text>
+<text x="1044" y="45" text-anchor="end" font-size="16" fill="#BAD7E6">V0.2 开发集　/　功能口径 F　/　54 份回复</text>
+<path d="M36 67H1044 M546 89V328" stroke="#3C586E"/>
+<text x="36" y="110" font-size="19" fill="#BDDCE7">通过公测后，仍有多少程序失败？</text><text x="36" y="173" fill="#FFFFFF" font-size="48" font-weight="bold">8 / 17</text><text x="235" y="169" fill="#8DDACF" font-size="23">47.1%</text><rect x="36.00" y="199" width="244.59" height="24" fill="#46C2AD"/><circle cx="42" cy="255" r="5" fill="#46C2AD"/><text x="53" y="261" font-size="15" fill="#F5FAFF">全部通过 9</text><rect x="280.59" y="199" width="81.53" height="24" fill="#F58770"/><circle cx="160" cy="255" r="5" fill="#F58770"/><text x="171" y="261" font-size="15" fill="#F5FAFF">仅答错 3</text><rect x="362.12" y="199" width="108.71" height="24" fill="#F6C260"/><circle cx="278" cy="255" r="5" fill="#F6C260"/><text x="289" y="261" font-size="15" fill="#F5FAFF">仅未返回 4</text><rect x="470.82" y="199" width="27.18" height="24" fill="#B9A1EB"/><circle cx="396" cy="255" r="5" fill="#B9A1EB"/><text x="407" y="261" font-size="15" fill="#F5FAFF">两者都有 1</text><text x="36" y="312" font-size="16" fill="#BDDCE7">34 次布尔误答　·　49 次超时　·　46 次运行异常</text><text x="586" y="110" font-size="19" fill="#BDDCE7">多数票错误 / 有效投票位置</text><text x="586" y="152" fill="white" font-size="18">合格组 · 2 组</text><text x="1040" y="152" text-anchor="end" fill="#94E6D8" font-size="27" font-weight="bold">0 / 96</text><text x="586" y="200" fill="white" font-size="18">全组诊断 · 18 组</text><text x="1040" y="200" text-anchor="end" fill="#FFC87C" font-size="27" font-weight="bold">90 / 467</text><path d="M586 223H1044" stroke="#3C586E"/>
+<text x="586" y="261" fill="#F5FAFF" font-size="17">全组有 87 次二比一误判和 3 次全体同错</text>
+<text x="586" y="312" fill="#BDDCE7" font-size="16">合格组仅涉及两道集合覆盖题，不能外推。</text>
+</g></svg>
