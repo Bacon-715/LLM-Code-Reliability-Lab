@@ -80,3 +80,17 @@ replay/
 !/docs/V0.4_report.html
 plan/
 recheck/
+
+# V0.5 publishes fixed aggregate tables and rebuilt visualizations only.
+review/
+recheck_followup/
+cases/
+followup/
+permutation/
+V0.5_*/
+**/V0.5_*.html.in
+**/V0.5_组内*
+**/V0.5_盲核*
+**/V0.5_独立判定*
+!/results/V0.5_counts.json
+!/docs/V0.5_report.html

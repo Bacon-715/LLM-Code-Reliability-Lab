@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>V0.5 · 三候选共同错误识别</title>
+<style>
+:root{--ink:#142f42;--gray:#516879;--line:#d5e0e3;--mint:#086959;--rust:#ab3926;--paper:white}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103647;color:#f5ffff}
+main,header>div{width:min(1100px,93%);margin:auto}
+header>div,.line,.filters,.pair,.tabs,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.line,header>div{justify-content:space-between}
+header>div{padding:15px 0;font-size:13px}
+.wordmark{font-weight:750;letter-spacing:.08em}.wordmark b{color:#84d6bd}
+main{padding-bottom:28px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.4vw,38px);line-height:1.35;letter-spacing:-.025em}
+h2{font-size:19px}h3{font-size:15px}
+p{color:var(--gray);margin-top:7px}strong{color:var(--ink)}
+.lead{padding:28px 0 19px}.tag{color:var(--mint);font-size:13px;font-weight:700;margin-bottom:6px}
+.filters{gap:16px;margin-top:18px;font-size:14px}
+.tabs{background:#e1ebed;gap:2px;border-radius:8px;padding:3px}
+button{cursor:pointer;border:none;border-radius:6px;padding:6px 12px;color:inherit;background:transparent;font:inherit;font-size:14px}
+button:hover{background:#e9f4f3}button[aria-pressed=true]{background:#fff;font-weight:650;color:var(--mint);box-shadow:0 1px 4px #122e421c}
+button:focus-visible{outline:3px solid #287ac0;outline-offset:2px}
+.card,.metrics{background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:15px;min-width:0}
+.card{padding:21px 23px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}
+.metrics div{padding:0 20px}.metrics div+div{border-left:1px solid var(--line)}
+.metrics strong{display:block;font-size:32px;line-height:1.45}.metrics i{font:500 17px system-ui;color:var(--gray)}
+small,.label,.caption{display:block;color:var(--gray);font-size:13px}.label{font-size:14px}
+.metrics .hot,.hot{color:var(--rust)}
+.kicker{font-size:12px;font-weight:700;color:var(--mint);margin-right:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.stack{display:flex;height:19px;background:#edf1f4;border-radius:5px;overflow:hidden;margin:19px 0 12px}
+.stack b{display:block}
+.legend{font-size:13px;gap:6px 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.dist .line{font-size:14px;margin-top:6px}
+.box{padding:11px 14px;background:#ecf6f2;border-left:3px solid #298575;border-radius:0 7px 7px 0;color:#155e53;font-size:14px;margin-top:16px}
+.warn{background:#fff1e9;color:#943820;border-color:#c6613b}
+#policies{margin:14px 0 8px;gap:4px;display:flex;flex-wrap:wrap}
+#policies button{font-size:13px;padding:6px 11px;border:1px solid #cbd9df}
+#policies button[aria-pressed=true]{background:#174b5e;color:white;border-color:#174b5e}
+#choice{font-size:15px;margin-top:12px}
+.track{height:10px;border-radius:5px;background:#e7edf1;overflow:hidden}.track b{background:#246b92;display:block;height:100%;border-radius:5px}
+.bar{display:grid;grid-template-columns:94px 1fr 84px;gap:8px;align-items:center;font-size:14px;margin-top:12px}
+.bar strong{text-align:right}.mini{color:var(--gray);font-weight:500}
+.scroller{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;margin:14px 0 5px}
+th,td{padding:9px 13px;border-bottom:1px solid #e0e8eb;text-align:right}
+th{background:#edf3f5;font-size:13px;color:#405d73}th:first-child,td:first-child{text-align:left}
+tr.current td{background:#e7f5f0;color:#126458;font-weight:650}
+.mark{color:#18584f;background:#e7f5f0;border-radius:5px;padding:3px 9px;font-size:12px}
+.fixed{margin-top:24px;margin-bottom:13px}
+footer{font-size:13px;color:var(--gray);padding-top:3px}
+@media(max-width:840px){.cols{grid-template-columns:1fr;gap:0}.metrics{grid-template-columns:1fr 1fr;gap:16px 0}.metrics div:nth-child(3){border:0}.metrics div{padding:0 12px}.card{padding:16px}.lead{padding:18px 0}.filters{gap:10px}.metrics strong{font-size:27px}}
+@media(max-width:460px){body{font-size:14px}#pair table,#gate table{font-size:12px}#pair td,#pair th,#gate td,#gate th{font-size:12px;padding:7px 4px}.filters button{padding:5px 8px;font-size:13px}.metrics i{font-size:14px}small,.caption{font-size:12px}.bar{grid-template-columns:85px 1fr 72px;font-size:13px}.metrics div{padding:0 10px}header>div{font-size:12px;gap:5px}h2{font-size:17px}.pair{gap:7px}}
+@media print{header{color:#123}body{background:white}.card{break-inside:avoid}.filters button[aria-pressed=false],#policies{display:none}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div><span class="wordmark">LLM CODE RELIABILITY LAB　<b>V0.5</b></span><span>公开汇总版　/　离线交互报告</span></div></header>
+<main>
+<section class="lead">
+<div class="tag">共同错误识别　·　6 道新题　/　2 款模型　/　72 份真实回答</div>
+<h1>三个候选一致时，还会错吗？</h1>
+<p>同一题、模型和提示下连续采样三次。三份程序都通过两条公开样例才合格。每组在一个隐藏输入上计一个位置。</p>
+<div class="filters">
+<div class="pair">口径<div class="tabs" role="group" aria-label="选择评价口径"><button data-p="F">功能 F</button><button data-p="S">严格交付 S</button></div></div>
+<div class="pair">范围<div class="tabs" role="group" aria-label="选择统计范围"><button data-l="main">合格组</button><button data-l="excluded">未合格</button><button data-l="all">全部组</button></div></div>
+</div>
+<p class="caption" id="scope"></p>
+</section>
+<noscript>请启用浏览器本地脚本以查看图表，或查阅仓库内的 V0.5 结果说明。</noscript>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="cols">
+<section class="card"><h2><span class="kicker">01</span>三份程序中有几份答错？</h2>
+<div class="dist" id="dist"></div><div class="box" id="spread"></div></section>
+<section class="card"><h2><span class="kicker">02</span>选择哪些位置核验？</h2>
+<div id="policies" role="group" aria-label="选择筛查策略"></div><div id="found"></div><div class="box warn" aria-live="polite" id="choice"></div></section>
+</div>
+<section class="card"><div class="line"><h2><span class="kicker">03</span>五种筛查策略的覆盖范围</h2><span class="mark">同一批输出 · 回顾性比较</span></div>
+<div class="scroller" id="methods"></div>
+<p class="caption">分歧表示二比一。单调性检查标出同一程序在严格条件下返回真、放宽后返回假的两个端点。任一份缺少布尔返回就不投票。只统计三份有效且判据明确的位置，每个位置至多送检一次。核验位置数不等于耗时。</p></section>
+<div class="line fixed"><h2>为什么要分别看一致性与正确性？</h2><span class="mark">下方固定为功能口径的全批分析</span></div>
+<div class="cols">
+<section class="card"><h2>从 72 份回答到合格组</h2><div id="gate" class="scroller"></div>
+<p>12 对同题同模型的比较里，只有一对在两种提示下均合格。B 加入解题自检与格式要求，采样种子也不同。</p>
+</section>
+<section class="card"><h2>同一对合格组的 48 个输入</h2><div id="pair" class="scroller"></div>
+<p>两个组的多数票逐一相同，组间共享一份源码。差异只能描述这一对的行为，无法归因于提示词。</p></section>
+</div>
+<section class="card"><div class="line"><h2>复用证据能减少多少次完整求解？</h2><span class="mark">事后预试</span></div>
+<div id="reuse"></div>
+<p>同一输入可直接复用。若其余条件完全相同，逐级放宽约束后可把已知可行解代入新条件，逐项复验。只统计调用数量，查表、校验和求解的总时间仍需新批次测量。</p></section>
+<footer>本轮是开发试评。两款本地量化模型为 Qwen2.5-Coder-7B-Instruct 与 Yi-Coder-9B-Chat。两种评价口径使用同一批回答。合格组全部来自前者，同错集中在一道题。报告只含汇总计数，不加载外部资源。</footer>
+</main>
+<script type="application/json" id="stats">{"F":{"arms":[[12,1],[19,3]],"paired":[9,0,2,1],"programs":[31,30,11],"transitions":[[33,0,0,0],[0,0,0,0],[0,0,0,13],[0,0,0,2]],"views":{"all":{"distribution":[393,183,101,64],"groups":24,"invalid":411,"known":741,"positions":1152,"same":457,"screens":{"full":{"found":165,"review":741,"shared":64},"mono":{"found":23,"review":63,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":101,"review":284,"shared":0},"union":{"found":101,"review":292,"shared":0}},"shared":64,"split":284,"spread":[7,4,61,21,23],"unknown":0,"vote_wrong":165},"comparison":{"comparable":48,"equal":48,"gained_signal":0,"lost_signal":13,"pairs":1},"excluded":{"distribution":[231,183,88,47],"groups":20,"invalid":411,"known":549,"positions":960,"same":278,"screens":{"full":{"found":135,"review":549,"shared":47},"mono":{"found":23,"review":63,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":88,"review":271,"shared":0},"union":{"found":88,"review":279,"shared":0}},"shared":47,"split":271,"spread":[5,4,47,17,17],"unknown":0,"vote_wrong":135},"main":{"distribution":[162,0,13,17],"groups":4,"invalid":0,"known":192,"positions":192,"same":179,"screens":{"full":{"found":30,"review":192,"shared":17},"mono":{"found":0,"review":0,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":13,"review":13,"shared":0},"union":{"found":13,"review":13,"shared":0}},"shared":17,"split":13,"spread":[2,1,15,5,6],"unknown":0,"vote_wrong":30},"without_cross_group_repeats":{"distribution":[96,0,0,0],"groups":2,"invalid":0,"known":96,"positions":96,"same":96,"screens":{"full":{"found":0,"review":96,"shared":0},"mono":{"found":0,"review":0,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":0,"review":0,"shared":0},"union":{"found":0,"review":0,"shared":0}},"shared":0,"split":0,"spread":[0,0,0,0,0],"unknown":0,"vote_wrong":0}}},"S":{"arms":[[7,1],[14,3]],"paired":[9,0,2,1],"programs":[21,13,38],"transitions":[[33,0,0,0],[0,0,0,0],[0,0,0,13],[0,0,0,2]],"views":{"all":{"distribution":[249,34,30,51],"groups":24,"invalid":788,"known":364,"positions":1152,"same":300,"screens":{"full":{"found":81,"review":364,"shared":51},"mono":{"found":5,"review":10,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":30,"review":64,"shared":0},"union":{"found":30,"review":65,"shared":0}},"shared":51,"split":64,"spread":[4,3,49,17,18],"unknown":0,"vote_wrong":81},"comparison":{"comparable":48,"equal":48,"gained_signal":0,"lost_signal":13,"pairs":1},"excluded":{"distribution":[87,34,17,34],"groups":20,"invalid":788,"known":172,"positions":960,"same":121,"screens":{"full":{"found":51,"review":172,"shared":34},"mono":{"found":5,"review":10,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":17,"review":51,"shared":0},"union":{"found":17,"review":52,"shared":0}},"shared":34,"split":51,"spread":[2,2,34,12,12],"unknown":0,"vote_wrong":51},"main":{"distribution":[162,0,13,17],"groups":4,"invalid":0,"known":192,"positions":192,"same":179,"screens":{"full":{"found":30,"review":192,"shared":17},"mono":{"found":0,"review":0,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":13,"review":13,"shared":0},"union":{"found":13,"review":13,"shared":0}},"shared":17,"split":13,"spread":[2,1,15,5,6],"unknown":0,"vote_wrong":30},"without_cross_group_repeats":{"distribution":[96,0,0,0],"groups":2,"invalid":0,"known":96,"positions":96,"same":96,"screens":{"full":{"found":0,"review":96,"shared":0},"mono":{"found":0,"review":0,"shared":0},"public":{"found":0,"review":0,"shared":0},"split":{"found":0,"review":0,"shared":0},"union":{"found":0,"review":0,"shared":0}},"shared":0,"split":0,"spread":[0,0,0,0,0],"unknown":0,"vote_wrong":0}}},"reuse":[95,35,49]}</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const D=JSON.parse(el("stats").textContent);
+const names=["三份全对","少数错误","二比一误判","三份同错","无效或未决"];
+const colors=["#198574","#699fc6","#da8432","#b44330","#a6b4c1"];
+const policy={public:"仅公测",split:"只查分歧",mono:"单调冲突",union:"分歧或冲突",full:"逐位置核验"};
+const levels={main:"合格组",excluded:"未合格组",all:"全部组"};
+const pct=(n,d)=>d?(100*n/d).toFixed(2)+"%":"—";
+const put=(id,v)=>{el(id).innerHTML=v};
+const sum=xs=>xs.reduce((s,v)=>s+v,0);
+const table=(labels,rows,active=-1)=>'<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join("")+
+ '</tr></thead><tbody>'+rows.map((row,i)=>'<tr class="'+(i===active?"current":"")+'">'+row.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+const stat=(k,n,d,t,hot=false)=>'<div><span class="label">'+k+'</span><strong class="'+(hot?'hot':'')+'">'+n+' <i>/ '+d+'</i></strong><small>'+t+'</small></div>';
+const bar=(title,n,max)=>'<div class="bar"><span>'+title+'</span><div class="track"><b style="width:'+(max?100*n/max:0)+'%"></b></div><strong>'+n+' <span class="mini">/ '+max+'</span></strong></div>';
+let p="F",l="main",k="split";
+function render(){
+ const s=D[p].views[l],a=s.screens[k],c=s.spread;
+ for (const [key,current] of Object.entries({p,l,k})){
+  document.querySelectorAll("[data-"+key+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[key]===current)));
+ }
+ el("scope").textContent=(p==="F"?"功能口径提取唯一可识别的代码块。":"严格口径只剥离包住整份回答的单一代码围栏。")+
+ (l==="main"?(p==="F"?"主分析。":"交付方式敏感性检查。"):"诊断范围，不能作为合格组结果。");
+ put("metrics",stat("纳入组数",s.groups,24,levels[l]+" · "+s.positions+" 个位置")+
+ stat("同答且可判",s.same,s.known,"分歧 "+s.split+" · 无效 "+s.invalid+" · 未决 "+s.unknown)+
+ stat("三份同错",s.shared,s.same,"同答中占 "+pct(s.shared,s.same),true)+
+ stat("多数票误判",s.vote_wrong,s.known,"有效且已判位置中占 "+pct(s.vote_wrong,s.known)));
+ const dist=[...s.distribution,s.unknown+s.invalid];
+ put("dist",'<div class="stack">'+dist.map((n,i)=>'<b style="background:'+colors[i]+';width:'+(100*n/s.positions)+'%"></b>').join("")+'</div>'+
+ dist.map((n,i)=>'<div class="line"><span class="legend"><i style="background:'+colors[i]+'"></i>'+names[i]+'</span><strong>'+n+'</strong></div>').join(""));
+ el("spread").textContent=s.shared+" 个同错位置涉及 "+c[0]+" 组、"+c[1]+" 道题。去重后有 "+c[2]+" 个不同输入，合并同一底例的不同阈值后剩 "+c[3]+" 个底例。";
+ put("found",bar("送检位置",a.review,s.known)+bar("发现票错",a.found,s.vote_wrong)+bar("发现同错",a.shared,s.shared));
+ el("choice").textContent=policy[k]+"会漏掉 "+(s.vote_wrong-a.found)+" 次票错，其中 "+(s.shared-a.shared)+" 次是三份同错。";
+ put("methods",table(["筛查条件","核验量","发现票错","遗漏票错","票错召回","发现同错","遗漏同错"],
+ Object.keys(policy).map(z=>{const q=s.screens[z];return [policy[z],q.review,q.found,s.vote_wrong-q.found,pct(q.found,s.vote_wrong),q.shared,s.shared-q.shared]}),Object.keys(policy).indexOf(k)));
+}
+function study(){
+ const f=D.F;
+ put("gate",table(["提示条件","过公测程序","合格组"],f.arms.map(([n,g],i)=>[i?"B 自检":"A 标准",n+" / 36",g+" / 12"]))+
+ '<div class="box">'+f.programs[0]+' 份两例全对，'+f.programs[1]+' 份能返回布尔值但至少错一次，'+f.programs[2]+' 份至少一次缺少有效返回。</div>');
+ const a=f.transitions.map(sum),b=a.map((_,j)=>sum(f.transitions.map(r=>r[j])));
+ put("pair",table(["提示条件","全对","二比一误判","三份同错","票错合计"],[a,b].map((x,i)=>[i?"B 自检":"A 标准",x[0],x[2],x[3],x[2]+x[3]]))+
+ '<div class="box warn">A 中 '+f.views.comparison.lost_signal+' 个二比一误判在 B 中变成三份同错。只查分歧时，能发现的票错从 '+a[2]+' 个降至 '+b[2]+' 个。</div>');
+ const [n,exact,verify]=D.reuse,all=n+exact+verify;
+ put("reuse",bar("逐一求解",all,all)+bar("同输入缓存",all-exact,all)+bar("再复验旧解",n,all));
+}
+put("policies",Object.entries(policy).map(([key,title])=>'<button data-k="'+key+'">'+title+'</button>').join(""));
+document.addEventListener("click",event=>{
+ const item=event.target.closest("button");
+ if(!item)return;
+ p=item.dataset.p||p;l=item.dataset.l||l;k=item.dataset.k||k;render();
+});
+render();study();
+</script>
+</body>
+</html>
