@@ -104,3 +104,21 @@ executions/
 !/docs/V0.6_results.md
 !/docs/V0.6_overview.svg
 !/docs/V0.6_report.html
+
+# V0.7 allows only the checker and reviewed aggregate publications.
+V0.7_*
+V0.7B_*
+study/
+traces/
+strategy_lock.json
+benchmark_lock.json
+execution_lock.json
+queries.json
+groups.json
+*.json.gz
+!/V0.7_check.py
+!/results/V0.7_counts.json
+!/docs/V0.7_methods.md
+!/docs/V0.7_results.md
+!/docs/V0.7_overview.svg
+!/docs/V0.7_report.html

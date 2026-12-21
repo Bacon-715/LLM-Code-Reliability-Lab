@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>V0.7 · 续算还是改查｜生成代码可靠性研究</title>
+<style>
+:root{--navy:#143545;--dark:#102e3d;--sub:#506779;--line:#dbe4ea;--grey:#e9f0f2;--green:#078477;--orange:#b94b26;--blue:#4a65ad;--mint:#e7f5f2;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--navy);background:#f3f6f7;font:15px/1.68 'Segoe UI','Microsoft YaHei','PingFang SC',sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1160px,92%);margin:auto}
+header{color:#fff;background:var(--dark)}
+.flex,.row,.keys,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}.row{justify-content:space-between}
+header .wrap{padding:15px 0}.brand{font-weight:650;font-size:17px;letter-spacing:-.4px}
+header b{color:#74e1c1}header small{color:#bddbdc}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.4;letter-spacing:-.03em}
+h1{font-size:clamp(26px,3vw,36px);margin:0 0 7px}h2{font-size:20px}h3{font-size:16px}
+.hero{margin:28px auto 22px}.hero p{color:var(--sub)}.tag{margin-right:9px;background:var(--mint);color:var(--green);font-size:13px;font-weight:700;letter-spacing:1px;padding:5px 8px;border-radius:6px;vertical-align:2px}
+main{display:grid;gap:18px;min-width:0}main>*{min-width:0}.pane{padding:24px 26px;background:var(--paper);border:1px solid var(--line);border-radius:16px;min-width:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}.duo>*{min-width:0}
+.chart{display:grid;gap:14px;margin:18px 0}.measure{font-weight:650;font-size:30px;margin-bottom:5px;letter-spacing:-.5px;line-height:1.3}
+.measure small{font-weight:500;font-size:14px;margin-left:6px;letter-spacing:normal;color:var(--sub)}
+.indigo{color:var(--blue)}.green{color:var(--green)}.caution{color:var(--orange)}
+small,.hint,footer,.keys{font-size:13px;color:var(--sub)}
+strong{font-weight:650}
+.flag{font-size:14px;padding:13px 16px;background:#f1f6f7;border-left:3px solid var(--green);margin-top:16px;border-radius:0 7px 7px 0}
+.flag.warn{background:#fff5ea;border-left-color:var(--orange)}
+.key{display:flex;align-items:center;gap:7px}.key:before{content:"";width:10px;height:10px;display:block;border-radius:2px;background:var(--c)}
+.stack{display:flex;height:19px;border-radius:5px;overflow:hidden;background:var(--grey)}
+.stack i{background:var(--c);display:block;height:100%;width:var(--w);flex:none}
+.distrib{display:grid;grid-template-columns:6.5em 1fr 5.2em;gap:12px 16px;align-items:center;margin:18px 0 10px}.right{text-align:right}
+.scope{color:var(--green);font-size:13px;font-weight:600}
+button,select{font:inherit;font-size:14px;cursor:pointer;color:var(--navy);border-radius:8px;min-height:37px;background:#fff;border:1px solid #c9d8df;padding:6px 13px;max-width:100%}
+button:focus-visible,select:focus-visible{outline:3px solid #eda640;outline-offset:3px}button[aria-pressed=true]{background:#153f51;color:white;border-color:#153f51}
+.options{background:var(--grey);padding:3px;display:inline-flex;flex-wrap:wrap;gap:3px;border-radius:10px}.options button{padding:4px 12px;border:0;background:transparent;color:var(--sub);min-height:32px}.options button[aria-pressed=true]{background:var(--paper);color:var(--green);font-weight:650;box-shadow:0 1px 4px #13293417}
+.actions{justify-content:space-between;margin:17px 0 10px;gap:12px}
+#context{font-size:14px}.comparison{display:grid;grid-template-columns:8em minmax(90px,1fr) 5em minmax(175px, .6fr);gap:18px 19px;align-items:center;margin-top:20px}
+.curve{display:grid;grid-template-columns:69px 1fr;align-items:center;gap:7px;min-width:0;font-size:13px}
+.curve span{display:flex;justify-content:space-around}.chartLabel{font-size:12px;color:var(--sub);font-weight:600}
+#budget .stack{height:15px}
+#cost{margin-top:16px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}thead{color:var(--sub);background:var(--grey)}tbody tr:last-child{color:var(--green);background:var(--mint)}label{font-size:14px;color:var(--sub)}
+@media(max-width:650px){table{font-size:12px}td,th{padding:8px 2px}tr>*:nth-child(2),tr>*:nth-child(3),tr>*:nth-child(4){display:none}}
+.hr{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.details{font-size:14px}details{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}summary{font-weight:650;cursor:pointer}details p{margin:8px 0}
+footer{padding:4px 0 25px}.blank{grid-column:1/-1;padding:22px 0;line-height:1.8}.banner{font-size:15px;font-weight:500;color:white;background:#27516a;border:0}
+@media(max-width:930px){.duo{grid-template-columns:1fr}.comparison{grid-template-columns:7em 1fr 4.2em 180px;gap:16px}.curve{grid-template-columns:58px 1fr}.pane{padding:20px}}
+@media(max-width:680px){body{font-size:14px}.wrap,main{width:94%}.pane{padding:16px}.hero{margin:18px auto}main,.duo{gap:12px}header .wrap{gap:7px}header small{display:none}.brand{font-size:14px}.measure{font-size:25px}h2{font-size:17px}.distrib{grid-template-columns:5.1em minmax(55px,1fr) 5.1em;gap:10px 8px}.comparison{grid-template-columns:6.2em minmax(55px,1fr) 3.6em;gap:16px 6px}.curve,.widescreen{display:none}.actions{justify-content:flex-start}.stack{height:16px}.tag{margin-right:5px;padding:4px 6px}.keys,.hint{font-size:12px}.options button{padding:6px 10px}.keys{gap:6px 11px}.flag{padding:10px;font-size:13px}.actions>*{max-width:100%}}
+@media(pointer:coarse){button,.options button,select{min-height:43px}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:13px}.pane{break-inside:avoid;box-shadow:none;padding:14px}.banner,button[aria-pressed=false]{display:none}main,.wrap{width:100%}header{background:white;color:var(--navy)}header small{color:var(--sub)}.hero{margin:12px auto}.duo{gap:10px}main{gap:12px}.comparison{gap:10px 10px}.flag{margin-top:10px}footer{padding:10px 0}}
+</style></head>
+<body>
+<header><div class="wrap row"><div class="brand"><b>&lt;/&gt;</b>　LLM Code Reliability Lab</div><div class="flex"><small>V0.7　·　开发试评</small><button id="print" class="banner">打印</button></div></div></header>
+<div class="wrap hero"><h1>核验暂停后，继续算还是改查相关输入？</h1><p>__SUBTITLE__</p></div>
+<main>
+<div class="duo">
+ <article class="pane">
+  <h2><span class="tag">01</span>相同的题目与种子，两种提示</h2>
+  <div class="distrib" id="responses"></div>
+  <div class="keys"><span class="key" style="--c:var(--green)">全部通过</span><span class="key" style="--c:#ea8652">公测后失败</span><span class="key" style="--c:#dce5eb">公测未过</span></div>
+  <p class="flag" id="prompt-summary"></p>
+ </article>
+ <article class="pane">
+  <h2><span class="tag">02</span>两种入组方式带来的差异</h2>
+  <div id="admit" class="distrib"></div>
+  <p class="hint">B 批同题同模型内，先分组再筛选，或先筛公测通过者再按生成顺序分组。两种组法共用回答。</p>
+  <p class="flag warn" id="group-summary"></p>
+ </article>
+</div>
+<article class="pane">
+ <div class="row"><h2><span class="tag">03</span>相同预算下的六种核验策略</h2><select id="pool" aria-label="样本范围">
+  <option value="B:main">B · 按公测通过者的生成顺序入组（探索）</option><option value="B:fixed">B · 连续合格组</option><option value="B:raw">B · 全部连续组（诊断）</option>
+  <option value="A:main">A · 按公测通过者的生成顺序入组（原计划）</option><option value="A:fixed">A · 连续合格组</option><option value="A:raw">A · 全部连续组（诊断）</option>
+  <option value="A:v5">V0.5 · 合格组回放</option><option value="A:v6">V0.6 · 合格组回放</option><option value="A:v6all">V0.6 · 全部组回放（诊断）</option></select></div>
+ <div class="actions">
+ <div class="options" role="group" aria-label="核验指标" data-field="metric"><button data-v="inputs">核验输入</button><button data-v="bases">同错底例</button><button data-v="hits">同错位置</button></div>
+ <div class="options" role="group" aria-label="预算类型" data-field="kind"><button data-v="time">等时间</button><button data-v="work">等工作量</button></div>
+ <div class="options" role="group" aria-label="预算比例" data-field="pct"><button data-v="10">10%</button><button data-v="25">25%</button><button data-v="50">50%</button></div>
+ </div>
+ <div id="context" class="hint"></div>
+ <div class="comparison" id="budget"></div>
+ <div class="flex hr"><label for="baseline">替代奖励的对照方法</label>
+  <select id="baseline"><option value="direct">本点打分</option><option value="serial">顺序续算</option><option value="rr">单片轮转</option><option value="fixed">双片轮转</option><option value="cover">完整覆盖奖励</option></select>
+ </div>
+ <div id="conclusion" class="flag" aria-live="polite"></div>
+ <p class="hint" style="margin-top:12px">每个规格单独定标，每轮跨规格求和，再取 12 轮中位数。预算档位为 10%、25%、50%。灰色底条代表该池可核验输入或已知同错总量。零正例时不画检出率。</p>
+ <details class="details"><summary>怎样计费和解释这些对照</summary>
+ <p>每片最多搜索 8 个节点。顺序续算持续处理当前输入，单片和双片轮转按固定片数换题。本点打分以查出当前同错的估计概率除以新增成本，完整覆盖奖励还考虑关联输入，替代奖励只考虑已暂停的目标并扣除续算机会。同一基础实例的单个结果分支最多计一次收益。</p>
+ <p>每种方法均可复用合法证据。相同输入只求证一次，涉及不同组时分别计投票位置。一个基础实例可能对应多个输入和多个同错位置。各边际中位数独立计算。胜平负按替代奖励与所选对照在同一顺序下逐轮配对。</p>
+ <p>时间上限来自三次顺序续算的中位数，包含策略选择、查表、搜索、复验和内存记账。软截止只承认已完成的动作。工作量为访问、搜索节点、复验的计数之和。100% 全覆盖基线不在三档预算内。各批次不能直接按总耗时排名。</p></details>
+</article>
+<div class="duo">
+ <article class="pane"><h2><span class="tag">04</span>额外奖励实际改变了选择吗？</h2><div id="mechanism" class="chart"></div>
+ <p class="hint">比较所选池中替代奖励与本点打分的完整动作序列。同一底例的错误已被本点发现时，额外推导不会再次给分。动作相同时，耗时差异也可能来自打分开销或计时波动。</p></article>
+ <article class="pane"><h2><span class="tag">05</span>从相同暂停点追加 8 个节点</h2>
+ <div id="cold" class="chart"></div>
+ <p class="hint">事后单独冷启动，统计首片暂停的同错输入。改查取所有可选关联点中的最好结果。这一上界不提供给调度器，也不代表多轮搜索中已积累进度的情形。</p></article>
+</div>
+<article class="pane"><h2><span class="tag">06</span>完整核验的代价</h2>
+ <p class="hint">所选池不设截止时间。每轮工作量为动作数、节点数与复验次数之和。表中各列独立取 12 轮中位数，三项中位数之和可能与总量中位数不同。</p>
+ <div id="cost"></div>
+ <p class="hint hr">历史回放与全部连续组只用于诊断。所有方法共用同一证据规则，序列相同仍可能有额外打分开销。计时限于本次机器与运行环境。</p>
+</article>
+<footer>V0.7　·　原定主对照无法估计，其他分析均标明样本范围。数据来自本机开发试评，未做独立盲测。<br>可用仓库内的匿名整池统计和 V0.7_check.py 复算。各组历史回放只作对照，不重复计为新回答。</footer>
+</main>
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+const get=id=>document.getElementById(id), set=(id,h)=>get(id).innerHTML=h
+const d=JSON.parse(get('payload').textContent)
+const state={kind:'time',metric:'inputs',pct:'25'}
+const labels={serial:'顺序续算',rr:'单片轮转',fixed:'双片轮转',direct:'本点打分',cover:'完整覆盖奖励',rescue:'替代奖励'}
+const metrics={inputs:'已核验输入',bases:'发现同错的基础实例',hits:'发现的同错位置'}
+const tones={rescue:'#078477'}
+const fmt=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:6})
+const part=(n,total,c)=>'<i style="--w:'+100*n/total+'%;--c:'+c+'"></i>'
+function bar(n,total,col){return '<div class="stack" aria-hidden="true">'+part(n,total,col)+'</div>'}
+function msg(n,units){return '<div class="measure green">'+n+'<small>'+units+'</small></div>'}
+const totalF=b=>d[b].stats.find(x=>x.protocol==='F'&&x.slice==='total')
+const groupF=b=>d[b].groups.find(x=>x.protocol==='F'&&x.layer==='main')
+const pair=d.paired.find(x=>x.protocol==='F'&&x.slice==='total')
+set('prompt-summary','功能口径下，A 有 <b>'+totalF('A').passed+'</b> 份过公测，B 有 <b>'+totalF('B').passed+'</b> 份。仅 B 通过 '+pair.public_B_only+' 对，仅 A 通过 '+pair.public_A_only+' 对。B 是看过 A 的结果后追加的完整配对试验。')
+set('group-summary','A 没有合格组。B 的 '+groupF('B').n+' 个顺序组有 '+groupF('B').same+' 个同答位置，三份同错为 '+groupF('B').shared+'。<b>两批均无法估计合格组的共同错误检出率。</b>')
+set('responses',['A','B'].map(b=>{
+ const s=d[b].stats.find(i=>i.slice==='total'&&i.protocol==='F')
+ return '<span>'+b+(b==='A'?' 原提示':' 枚举提示')+'</span><div class="stack" role="img" aria-label="全部通过 '+s.full+' 份，公测后失败 '+(s.passed-s.full)+' 份">'+part(s.full,s.n,'#078477')+part(s.passed-s.full,s.n,'#ea8652')+part(s.n-s.passed,s.n,'#dce5eb')+'</div><b class="right">'+s.full+' 份全过</b>'
+}).join(''))
+set('admit',['fixed','main'].map(k=>{const n=d.B.groups.find(y=>y.layer===k&&y.protocol==='F').n;return '<span>'+(k==='fixed'?'连续三份':'筛后顺序')+'</span>'+bar(n,12,k==='fixed'?'#4a65ad':'#078477')+'<b class="right">'+n+' 组合格</b>'}).join(''))
+function curve(values,top,at,col){
+ const y=v=>27-23*v/top
+ return '<div class="curve"><svg width="69" height="31" aria-hidden="true"><polyline points="'+values.map((v,i)=>(i*29+5)+','+y(v)).join(' ')+'" stroke="'+col+'" fill="none" stroke-width="1.7"/>'+values.map((v,i)=>'<circle r="'+(at===i?4:2)+'" cx="'+(i*29+5)+'" cy="'+y(v)+'" fill="'+col+'"/>').join('')+'</svg><span>'+values.map((v,i)=>i===at?'<b>'+v+'</b>':'<i style="font-style:normal">'+v+'</i>').join('')+'</span></div>'
+}
+function draw(){
+ document.querySelectorAll('[data-field]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===state[g.dataset.field]))))
+ const [tag,l]=get('pool').value.split(':'),s=d[tag],total=s.totals[l],m=state.metric,k=state.kind,p=+state.pct,at=[10,25,50].indexOf(p)
+ const baseline=get('baseline').value
+ const cap=total[m],rows=s.summary.filter(x=>x.layer===l&&x.kind===k),vals=rows.filter(x=>x.pct===p)
+ const choices=s.mechanism.find(x=>x.method==='rescue'&&x.layer===l),cold=s.limits.find(x=>x.layer===l&&x.scope==='wrong')
+ const none=total.inputs===0
+ const caption=none?'两种组法均未形成满足公测条件的三元组。':total.positions+' 个同答位置 · '+total.inputs+' 个去重输入 · '+total.bases+' 个同错底例 · 各规格上限合计 '+(k==='time'?fmt(vals[0].cap/1e6)+' 毫秒':fmt(vals[0].cap)+' 单位')
+ set('context',caption)
+ set('budget',!cap?'<div class="blank">'+(none?'缺少合格候选组，未计时。':'已完成核验，但没有同错正例。该池的检出率不可估计。')+'</div>':'<b class="chartLabel">策略</b><span class="chartLabel">'+metrics[m]+'（'+p+'% 档）</span><span class="chartLabel right">中位数</span><span class="chartLabel widescreen">10%  /  25%  /  50%</span>'+Object.keys(labels).map(id=>{
+ const nums=[10,25,50].map(a=>rows.find(r=>r.pct===a&&r.method===id)[m]),col=tones[id]||(id===baseline?'#4a65ad':'#6e889d')
+ return '<span>'+labels[id]+'</span>'+bar(nums[at],cap,col)+'<b class="right">'+nums[at]+'</b>'+curve(nums,cap,at,col)
+ }).join(''))
+ const full=s.summary.filter(x=>x.kind==='full'&&x.layer===l)
+ set('cost',none?'本池没有可计时的合格组。':'<table aria-label="各策略完整核验成本的中位数"><thead><tr><th>策略</th><th>动作</th><th>节点</th><th>复验</th><th>工作量</th><th>耗时 / 毫秒</th></tr></thead><tbody>'+Object.keys(labels).map(id=>{
+  const r=full.find(x=>x.method===id)
+  return '<tr><th scope="row">'+labels[id]+'</th>'+['actions','nodes','reuse','units'].map(f=>'<td>'+fmt(r[f])+'</td>').join('')+'<td>'+(r.ns/1e6).toFixed(3)+'</td></tr>'
+ }).join('')+'</tbody></table>')
+ const z=s.pairs.find(x=>x.layer===l&&x.task==='SUM'&&x.kind===k&&x.control===baseline&&x.pct===p&&x.metric===m)
+ set('conclusion',!cap?'缺少可比较的分母，不能判断方法优劣。':'替代奖励相对'+labels[baseline]+'　<b>'+z.win+' 胜　'+z.tie+' 平　'+z.loss+' 负</b>　·　同轮差值的中位数为 '+(z.median>0?'+':'')+z.median+'。'+(l==='raw'||l==='v6all'?'本池含公测失败组，仅供诊断。':m==='inputs'?'输入覆盖量不能代替检错能力。':'同轮使用相同初始顺序。'))
+ const cover=s.mechanism.find(x=>x.method==='cover'&&x.layer===l)
+ set('mechanism',none?'没有可调度的输入。':msg(choices.changed+' / '+choices.trajectories,'对动作序列发生变化')+'<p>池内有 '+choices.potential_pairs+' 对输入在方向和候选答案上允许额外得分。两端未决、目标已暂停的机会共有 '+choices.possible+' 步。另一个对照中，完整覆盖奖励改变了 '+cover.changed+' 对序列。</p>')
+ set('cold',none?'未形成合格组。':!cold.n?'该池没有同错输入。':msg(cold.paused+' / '+cold.n,'个同错输入在首片暂停')+'<p>仅续算解决 '+cold.direct_only+' 个，只有改查能解决 '+cold.alternative_only+' 个，两种都能解决 '+cold.both+' 个，两种都未解决 '+cold.neither+' 个。</p>')
+}
+get('print').onclick=()=>window.print()
+get('pool').onchange=draw
+get('baseline').onchange=draw
+document.querySelectorAll('[data-field]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{state[g.dataset.field]=b.dataset.v;draw()}))
+draw()
+</script>
+</body></html>
