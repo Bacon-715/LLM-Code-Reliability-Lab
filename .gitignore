@@ -94,3 +94,13 @@ V0.5_*/
 **/V0.5_独立判定*
 !/results/V0.5_counts.json
 !/docs/V0.5_report.html
+
+# Keep V0.6 study files local by default. Only these versioned outputs are public.
+V0.6_*
+executions/
+!/V0.6_check.py
+!/results/V0.6_counts.json
+!/docs/V0.6_methods.md
+!/docs/V0.6_results.md
+!/docs/V0.6_overview.svg
+!/docs/V0.6_report.html

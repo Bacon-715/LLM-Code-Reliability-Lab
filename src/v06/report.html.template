@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>V0.6 · 核验证据复用研究</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#16364a;font:15px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{max-width:1152px;margin:auto;padding:0 22px}header{background:#112e43;color:#fff}.head,.row,.toolbar,.legend,.metrics,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.head{padding:14px 0;font-size:13px;letter-spacing:1px}.head b{color:#89ead1}
+h1{text-wrap:balance;margin:26px 0 6px;font-size:clamp(23px,3.1vw,36px);letter-spacing:-.5px;line-height:1.35}h2{font-size:19px;margin:0}p{margin:7px 0 12px}
+small,.muted,footer,th,.note{font-size:13px;color:#516b7b}.summary{font-size:16px;color:#365869;max-width:940px}
+button,select{font:inherit;font-weight:550;font-size:14px;color:#19394a;border:1px solid #cbd9df;background:white;border-radius:8px;padding:7px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dd8e38;outline-offset:3px}
+.switch{display:inline-flex;flex-wrap:wrap;gap:4px;border-radius:9px;padding:4px;background:#e2ebef}.switch button{border:0;background:transparent;padding:7px 13px}.switch [aria-pressed=true]{background:#163c54;color:white}
+button:hover{box-shadow:inset 0 0 0 1px #558da2}.toolbar{margin:20px 0 14px}.actions{justify-content:start;gap:10px}
+.box{background:white;border-radius:13px;border:1px solid #d7e3e7;padding:21px 23px;margin:15px 0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 22px}.metrics>div{border-right:1px solid #dce5ea}.metrics>div:last-child{border:0}
+.metrics strong{display:block;font-size:28px;line-height:1.4}.metrics span{font-size:15px;font-weight:500;color:#516776}.key{color:#00776b}
+.pill{font-size:13px;background:#e8f6f1;color:#006758;padding:5px 11px;border-radius:9px}.warm{background:#fff0dc;color:#894b08}
+#context{margin-top:12px;border-left:3px solid #018371;padding:8px 12px;background:#eef8f6;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}.graph{min-width:0}.legend{justify-content:center;gap:19px;font-size:13px}.dot{display:inline-block;margin-right:6px;width:11px;height:11px;border-radius:3px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:13px system-ui,sans-serif;fill:#435e70}.bars{margin:12px 0;display:grid;gap:15px}.bar{display:grid;grid-template-columns:113px 1fr minmax(64px,auto);align-items:center;gap:9px;font-size:14px}.track{height:13px;border-radius:4px;background:#edf2f5;overflow:hidden}.track i{display:block;height:100%}.bar b{text-align:right}
+.scroller{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px;margin:12px 0 5px}td,th{padding:10px 14px;border-bottom:1px solid #e3ebef}th{background:#f3f7f9;font-weight:500}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}
+details{margin-top:15px}summary{cursor:pointer;font-weight:600}.note{margin:10px 0 0}h3{margin:0 0 8px;font-size:16px}.line{padding-bottom:14px;border-bottom:1px solid #e2e9ed;margin-bottom:15px}
+#pair{padding-top:10px;border-top:1px solid #dfebef;color:#355569;font-size:14px}footer{padding:6px 0 38px}#scope{font-weight:600}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metrics>div:nth-child(even){border-right:none}.box{padding:16px}.toolbar,.row{gap:9px}main,.wrap{padding:0 13px}.head{gap:3px}.bar{grid-template-columns:101px 1fr minmax(52px,auto)}.legend{gap:10px;font-size:12px}.switch button,select{font-size:13px;padding:7px 9px}.metrics strong{font-size:24px}.metrics small{font-size:12px}svg text{font-size:16px}}
+@media print{header{color:#112e43}body{background:white}.box{break-inside:avoid}.scroller{overflow:visible}td,th{padding:5px;font-size:11px}}
+</style></head>
+<body>
+<header><div class="wrap head"><span>LLM CODE RELIABILITY LAB　<b>V0.6</b></span><span>核验证据复用研究　·　公开汇总</span></div></header>
+<main><h1>少做几次求解，能多查出多少共同错误？</h1>
+<p class="summary">两款本地模型在 6 道新题上生成 108 份代码回答。固定每三份为一组，比较相同时间、相同工作量和固定直接查询下的检出与覆盖。</p>
+<div class="toolbar"><div class="switch" aria-label="分析范围"><button data-layer="main">合格组主分析</button><button data-layer="all">全部组诊断</button></div><span id="scope"></span></div>
+<div class="metrics box" id="counts"></div>
+<section class="box">
+<div class="row line"><h2>预算内检出与覆盖</h2><div class="switch" aria-label="预算类型"><button data-kind="time">等时间</button><button data-kind="work">等工作量</button><button data-kind="fixed">固定查询</button></div></div>
+<div class="row"><div class="actions"><div class="switch" aria-label="额度"><button data-pct="10">10%</button><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="100">100%</button></div>
+<select aria-label="指标" id="metric"><option value="0">核验位置</option><option value="3">同错底例</option><option value="1">同错位置</option><option value="2">不同同错输入</option></select></div>
+<select aria-label="查询顺序" id="round"><option value="-1">12 轮中位数</option></select></div>
+<div id="context" aria-live="polite"></div>
+<div class="grid"><div class="graph"><div id="chart"></div><div class="legend" id="legend"></div></div><div><h3 id="focus"></h3><div class="bars" id="bars"></div><div id="pair"></div><p class="note" id="caution"></p></div></div>
+<div id="detail" class="scroller"></div>
+<p class="note">一个位置对应一组三份程序在同一输入上的回答。只有三份布尔返回一致才进入核验。多个组和多个阈值命中同一底例时，底例只计一次。各列独立取中位数，因而可能出现半个计数。</p>
+</section>
+<section class="box">
+<div class="row"><h2>核验全部同答位置的成本</h2><span class="pill">始终展示 12 轮汇总</span></div>
+<div class="grid"><div><h3>完整求解次数</h3><div class="bars" id="solves"></div></div><div><h3>实际耗时（毫秒）</h3><div class="bars" id="speed"></div></div></div>
+<p id="costnote"></p><details><summary>查看 12 轮配对耗时</summary><div class="scroller" id="roundtimes"></div></details>
+</section>
+<section class="box"><div class="row"><h2>样本如何进入核验池</h2><span class="pill">同一批代码，两种评价口径</span></div>
+<div class="scroller" id="gate"></div>
+<p>F 提取唯一可识别代码块，S 仅剥离包裹全文的单一代码围栏。每组的三份程序都通过两条公测才合格。主实验采用 F 口径，S 仅用于检查交付格式的影响。多数票误判包含两份答错和三份同错。</p>
+</section>
+<section class="box"><h2>怎样解读这次研究</h2>
+<p><b>复用条件。</b> 相同输入缓存只接收已经完成的直接求解。跨阈值方法另允许把严格档可行解代回宽松条件复验，也允许用宽松档穷尽无解的结论证明严格档无解。任务、底例、固定字段和证明来源必须匹配，未决不得传播。</p>
+<p><b>时间边界。</b> 每个池独立定标。逐项完整求解额外计时三次，取中位数的相应百分比作为共同截止点。按实测完成时间回放，不计跨过截止点的操作。完整计时包含查表、核验、搜索和记账，排除模型生成、隔离执行与离线评分。</p>
+<p><b>研究边界。</b> 合格组和全部组有重叠，不可相加。12 轮共享程序和输入，只改变查询顺序并轮换方法运行次序。检出数不能直接代表独立程序缺陷数量。后续应扩大独立底例，评估查表开销何时低于重新求解。</p></section>
+<footer>V0.6　·　仅含匿名数值汇总。可离线使用，不会执行候选程序。</footer></main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($("data").textContent);
+const colors=["#536b7c","#3967c2","#007f70"],names=["逐项求解","相同输入缓存","跨阈值复用"],methods=["direct","exact","cross"],ratios=[10,25,50,100];
+let layer="main", kind="time", pct=25, metric=0, round=-1;
+const med=x=>{let a=[...x].sort((v,w)=>v-w),k=Math.floor(a.length/2);return (a[k]+a[a.length-1-k])/2};
+const fmt=(x,d=1)=>x.toLocaleString("zh-CN",{maximumFractionDigits:d});
+const ms=x=>fmt(x/1e6,3);
+const tag=i=>'<i class="dot" style="background:'+colors[i]+'"></i>'+names[i];
+function table(head,rows){
+ return "<table><thead><tr>"+head.map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+function matrix(i,q=pct,k=kind){
+ return D.pools[layer].rounds.map(r=>k==="full"?r[methods[i]].full:r[methods[i]][k][ratios.indexOf(q)]);
+}
+function values(i,q=pct,k=kind){
+ const data=matrix(i,q,k);
+ return round<0||k==="full"?data[0].map((v,j)=>med(data.map(r=>r[j]))):data[round];
+}
+function compare(base,col=metric,k=kind){
+ const x=matrix(2,pct,k),y=matrix(base,pct,k),diff=x.map((r,i)=>(r[col]-y[i][col])*(col>=4?-1:1));
+ return diff.filter(x=>x>0).length+" 胜、"+diff.filter(x=>x===0).length+" 平、"+diff.filter(x=>x<0).length+" 负";
+}
+function bars(id,vals,formatter,limit){
+ const bound=limit||Math.max(1,...vals);
+ $(id).innerHTML=vals.map((v,i)=>'<div class="bar"><span>'+tag(i)+'</span><div class="track"><i style="width:'+(100*v/bound)+'%;background:'+colors[i]+'"></i></div><b>'+formatter(v)+'</b></div>').join("");
+}
+function chart(label,limit){
+ const max=Math.max(1,limit),x=i=>54+i*144,y=v=>194-168*v/max;
+ let svg='<svg viewBox="0 0 516 232" role="img" aria-label="'+label+'随预算变化"><rect x="'+(x(ratios.indexOf(pct))-24)+'" y="8" width="48" height="193" rx="6" fill="#e9f1f6"/>';
+ for(const j of new Set([0,Math.floor(max/4),Math.floor(max/2),Math.floor(max*.75),max])){
+  svg+='<path d="M43 '+y(j)+'H510" stroke="#cee0e5"/><text x="35" y="'+(y(j)+5)+'" text-anchor="end">'+j+'</text>';
+ }
+ ratios.forEach((p,i)=>{svg+='<text x="'+x(i)+'" y="223" text-anchor="middle">'+p+'%</text>'});
+ methods.forEach((m,i)=>{
+  const pts=ratios.map((p,j)=>[x(j),values(i,p)[metric]]);
+  svg+='<polyline points="'+pts.map(([u,v])=>u+','+y(v)).join(" ")+'" fill="none" stroke="'+colors[i]+'" stroke-width="3" stroke-dasharray="'+["none","9 4","4 3"][i]+'"/>';
+  for(const [u,v] of pts)svg+='<circle cx="'+u+'" cy="'+y(v)+'" r="'+(8-2.4*i)+'" fill="'+(i===2?colors[i]:"white")+'" stroke="'+colors[i]+'" stroke-width="2"><title>'+names[i]+' '+fmt(v)+'</title></circle>';
+ });
+ $("chart").innerHTML=svg+"</svg>";
+}
+function render(){
+ document.querySelectorAll("button").forEach(b=>{const [k,v]=Object.entries(b.dataset)[0];b.setAttribute("aria-pressed",String(String(({layer,kind,pct})[k])===v))});
+ const pool=D.pools[layer],f=methods.map((m,i)=>values(i,100,"full")),n=f[0][0],s=D.population.F[layer],groups=layer==="main"?D.population.F.hist[3]:36;
+ const card=(title,num,den,cap)=>'<div><small>'+title+'</small><strong>'+num+' <span>'+(den?'/ '+den:'个')+'</span></strong><small>'+cap+'</small></div>';
+ $("counts").innerHTML=card("纳入组数",groups,36,"公测全过 "+D.population.F.hist[3]+" 组")+card("同答位置",n,groups*48,"分歧 "+(s[1]+s[2])+" · 无效 "+s[4])+card("三份共同错误",s[3],n,"多数票误判 "+(s[2]+s[3]))+card("不同同错底例",f[0][3],0,"涉及 "+f[0][2]+" 个不同输入");
+ $("scope").className="pill"+(layer==="main"?"":" warm");
+ $("scope").textContent=layer==="main"?(s[3]?"仅计入三份都通过公测的组":"合格组未观察到同错，检出率不可估计"):"包含公测失败组，不能计入主结果";
+ const label=$("metric").selectedOptions[0].textContent, limit=f[0][metric],a=methods.map((m,i)=>values(i));
+ const amount=kind==="time"?fmt(Math.floor(med(pool.calibration)*pct/100)/1e6,6)+" 毫秒，只计截止时完成的核验":kind==="work"?fmt(Math.floor(f[0][6]*pct/100))+" 单位，每次访问、搜索出栈和复验各计一单位":Math.ceil(n*pct/100)+" 次相同的直接求解，额外复验另计成本";
+ $("context").textContent="每种方法使用 "+amount+"。";
+ $("focus").textContent=pct+"% 档 · "+label+" · "+(round<0?"中位数":"第 "+(round+1)+" 轮");
+ chart(label,limit);bars("bars",a.map(v=>v[metric]),v=>fmt(v),limit);
+ $("pair").textContent=limit===0?"没有同错正例，不能比较查错能力。切换至全部组可查看诊断结果。":round>=0?"本轮跨阈值复用比逐项求解的差值为 "+fmt(a[2][metric]-a[0][metric])+"。":"跨阈值复用对逐项求解 "+compare(0)+"，对相同输入缓存 "+compare(1)+"。";
+ $("caution").textContent=kind==="time"?"100% 定标时长仍可能不够完成全部位置。":kind==="work"?"工作量用于确定性比较，单位不能直接换算为毫秒。":"直接查询数相同，三个方法的总费用可能不同。";
+ $("detail").innerHTML=table(["方法","核验位置","同错位置","不同同错输入","同错底例","完整求解","搜索节点",kind==="time"?"最后完成时刻 / ms":"计费单位"],a.map((v,i)=>[tag(i),...v.slice(0,6).map(x=>fmt(x)),kind==="time"?ms(v[7]):fmt(v[6])]));
+ bars("solves",f.map(r=>r[4]),x=>fmt(x));bars("speed",f.map(r=>r[7]),ms);
+ $("costnote").textContent="全量计时中，跨阈值复用对逐项求解 "+compare(0,7,"full")+"。"+(f[1][4]===n?"本池没有完全重复的输入，相同输入缓存每次都未命中。":"相同输入缓存减少 "+(n-f[1][4])+" 次完整求解。")+" 查表与复验也要花费时间。";
+ $("roundtimes").innerHTML=table(["顺序",...names],pool.rounds.map((r,i)=>[i+1,...methods.map(m=>ms(r[m].full[7]))]));
+}
+$("legend").innerHTML=names.map((s,i)=>"<span>"+tag(i)+"</span>").join("");
+$("gate").innerHTML=table(["口径","组数","过公测的程序","同答","分歧","无效","三份同错","多数票误判"],["F","S"].flatMap(p=>["main","all"].map(l=>{
+ const d=D.population[p],c=d[l],a=l==="main",g=a?d.hist[3]:36;
+ return [p+(a?" 合格组":" 全部组"),g,a?3*g:d.hist.reduce((v,n,i)=>v+n*i,0),c[0]+c[3],c[1]+c[2],c[4],c[3],c[2]+c[3]]
+})));
+for(let i=0;i<12;i++)$("round").add(new Option("第 "+(i+1)+" 轮",i));
+document.addEventListener("click",e=>{
+ const d=e.target.closest("button")?.dataset;if(!d)return;
+ if(d.layer&&d.layer!==layer){layer=d.layer;metric=layer==="main"?0:3;$("metric").value=String(metric)}
+ if(d.kind)kind=d.kind;if(d.pct)pct=+d.pct;render()
+});
+$("round").onchange=()=>{round=+$("round").value;render()};
+$("metric").onchange=()=>{metric=+$("metric").value;render()};
+render();
+</script></body></html>
