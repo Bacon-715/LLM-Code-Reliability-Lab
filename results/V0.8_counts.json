@@ -1,0 +1,109 @@
+{
+  "total": {
+    "n": 18,
+    "matched": 111,
+    "wrong": 10,
+    "unknown": 23,
+    "extra": 8,
+    "function": 4,
+    "clear": 3,
+    "review": 3,
+    "block": 15,
+    "full": 11,
+    "syntax": 2
+  },
+  "unique": {
+    "n": 17,
+    "matched": 103,
+    "wrong": 10,
+    "unknown": 23,
+    "extra": 7,
+    "function": 4,
+    "clear": 3,
+    "review": 3,
+    "block": 14,
+    "full": 10,
+    "syntax": 2
+  },
+  "tasks": {
+    "sort": {
+      "n": 6,
+      "matched": 38,
+      "wrong": 2,
+      "unknown": 8,
+      "extra": 4,
+      "function": 1,
+      "clear": 0,
+      "review": 1,
+      "block": 5,
+      "full": 4,
+      "syntax": 1
+    },
+    "dedup": {
+      "n": 6,
+      "matched": 34,
+      "wrong": 7,
+      "unknown": 7,
+      "extra": 3,
+      "function": 2,
+      "clear": 0,
+      "review": 1,
+      "block": 6,
+      "full": 3,
+      "syntax": 0
+    },
+    "shift": {
+      "n": 6,
+      "matched": 39,
+      "wrong": 1,
+      "unknown": 8,
+      "extra": 1,
+      "function": 1,
+      "clear": 3,
+      "review": 1,
+      "block": 4,
+      "full": 4,
+      "syntax": 1
+    }
+  },
+  "models": {
+    "qwen": {
+      "n": 9,
+      "matched": 63,
+      "wrong": 2,
+      "unknown": 7,
+      "extra": 4,
+      "function": 1,
+      "clear": 3,
+      "review": 1,
+      "block": 9,
+      "full": 7,
+      "syntax": 0
+    },
+    "yi": {
+      "n": 9,
+      "matched": 48,
+      "wrong": 8,
+      "unknown": 16,
+      "extra": 4,
+      "function": 3,
+      "clear": 0,
+      "review": 2,
+      "block": 6,
+      "full": 4,
+      "syntax": 2
+    }
+  },
+  "flags": {
+    "immutable": 0,
+    "quiet": 2,
+    "no_sort": 4,
+    "no_table": 3,
+    "no_slice": 0
+  },
+  "elapsed_ms": {
+    "plain": 27808,
+    "first": 33542,
+    "repeat": 31689
+  }
+}

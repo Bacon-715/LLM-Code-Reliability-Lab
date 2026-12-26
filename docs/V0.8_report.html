@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>程序设计课 · 需求复核台 ｜ V0.8</title>
+<style>
+:root{--ink:#172f3f;--muted:#53697b;--teal:#087467;--blue:#3559b1;--navy:#112b3e;--line:#dce4ea;--paper:#fff;--bg:#f0f4f7;--alert:#ad4a16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1190px,94%);margin:auto}
+header{background:var(--navy);color:#fff}header>div,.row,.actions,nav,.filter{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}
+header>div{padding:16px 0}.brand{font-size:16px;font-weight:660}.brand b{font:700 18px Consolas,monospace;color:#62dac7;margin-right:9px}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.025em}h1{font-size:clamp(24px,3vw,32px);line-height:1.28}h2{font-size:19px}h3{font-size:15px}
+p,small,footer,summary{color:var(--muted)}small,footer,.sm{font-size:13px}p{font-size:14px}small{display:block}button,select{font:inherit;font-size:14px;background:white;color:var(--ink);border:1px solid #cdd8e0;border-radius:8px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--teal)}button:focus-visible,select:focus-visible{outline:3px solid #db7b27;outline-offset:3px}
+nav button{background:#1d4058;color:#d9e8ef;border:0}nav button[aria-pressed=true]{background:#dcf8f0;color:#095d52}
+.hero{padding:26px 0 18px}.hero p{margin-top:7px}.hero .overline{margin:0 0 8px}
+.overline{font-size:13px;letter-spacing:.06em;color:var(--teal);font-weight:700}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.panel,.stat{background:var(--paper);border:1px solid var(--line);border-radius:13px;min-width:0}
+.panel{padding:20px 22px;overflow-wrap:anywhere}
+.stat{padding:14px 18px;display:flex;flex-direction:column;align-items:start;color:var(--tone,var(--ink));gap:3px;text-align:left}
+.stat strong{font:650 28px/1.18 "Segoe UI",sans-serif}.stat span{font-weight:620;font-size:14px}
+.stat[aria-pressed=true]{box-shadow:0 0 0 1px var(--tone);border-color:var(--tone)}
+.extra,.hit{--tone:#ab4817;--tint:#fff0e5}.function{--tone:#a1354a;--tint:#fdecf0}.review{--tone:#735497;--tint:#f2edfc}.clear{--tone:#087467;--tint:#e2f5ef}
+.tag{background:var(--tint,#eaf0f5);color:var(--tone,#35586c);padding:3px 8px;border-radius:6px;font-size:12px;font-weight:630;display:inline-block}
+.board{display:grid;grid-template-columns:minmax(250px,29%) minmax(0,1fr);gap:16px;align-items:start}
+#side{padding:15px 10px}#side .row{padding:0 7px 12px}
+#list{display:flex;flex-direction:column;gap:5px;max-height:625px;overflow:auto}
+.item{display:flex;flex-direction:column;width:100%;align-items:start;text-align:left;padding:11px 13px;gap:6px;border:1px solid transparent;min-width:0}
+.item[aria-pressed=true]{background:#ebf2f9;border-color:#b5c8d9}.item .row{width:100%}
+.item strong{font-size:14px}.item small{font-size:12px}#side .item .row{padding:0}
+#side select{padding:4px 6px;font-size:13px;max-width:100%}
+#detail p{margin-top:4px}.intro{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:10px}.score{font-size:16px;font-weight:650;color:var(--teal)}
+.check{padding:13px 0;border-bottom:1px solid var(--line)}.check strong{color:var(--tone);font-size:14px}
+.check h3{margin:5px 0}.check .row{justify-content:flex-start}
+.code{background:#132e40;color:#e2f3ff;border-radius:9px;overflow:auto;font:14px/1.65 Consolas,monospace;padding:10px 0;margin-top:10px}
+.code div{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 12px}.code em{display:inline-block;width:26px;text-align:right;margin-right:14px;color:#94b2c4;font-style:normal}.code .lit{background:#533d32;color:#ffe0bb}
+.details{margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px}
+.witness{display:flex;flex-wrap:wrap;gap:5px 18px;margin:8px 0 0;padding:9px 12px;background:#f3f6f9;font-size:13px;border-radius:6px}.witness code{color:#213859;font:13px/1.6 Consolas,monospace}
+.verdict{padding-top:16px}.verdict select{padding:6px 8px}.actions .primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.notice{background:#e2f2f0;border-left:3px solid var(--teal);padding:14px 18px;margin-top:16px;border-radius:0 9px 9px 0;font-size:14px}
+#study .panel{margin-top:16px}.num strong{font-size:26px;color:var(--tone)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:13px 0}th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead{color:var(--muted);background:#eff4f7}
+footer{padding:20px 0 28px}.blank{padding:20px 6px}.thin{font-size:13px;background:transparent;border:0;padding:5px;color:var(--blue)}[hidden]{display:none!important}
+@media(max-width:780px){.board{grid-template-columns:minmax(0,1fr)}#list{max-height:208px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel{padding:15px}.stat{padding:10px 12px}.stat span{font-size:13px}.hero{padding:18px 0 14px}.stat strong{font-size:24px}.hero .actions{margin-top:5px}th,td{font-size:12px;padding:8px 3px}header>div{padding:10px 0}.brand{font-size:14px}}
+@media print{body{background:white}header,#side,.hero .actions,.verdict{display:none}.board{display:block}#detail .check{break-inside:avoid}.stat{padding:6px}.code{background:white;color:black}}
+</style></head>
+<body>
+<header><div><div class="brand"><b>&lt;/&gt;</b>代码可靠性实验室　·　V0.8</div>
+<nav aria-label="切换数据来源" id="tabs" hidden><button id="tabDemo" aria-pressed="true">教学演示</button><button id="tabStudy" aria-pressed="false">真实模型试评</button></nav></div></header>
+<main>
+<section id="desk">
+<div class="hero row"><div><div class="overline" id="origin"></div><h1>程序设计作业复核</h1><p id="summary"></p></div>
+<div class="actions"><button id="print">打印当前证据</button><button class="primary" id="download">导出复核单</button></div></div>
+<div id="cards" class="cards" aria-label="按检测结果筛选"></div>
+<div class="board">
+<section id="side" class="panel">
+<div class="row"><h2>提交列表</h2><button class="thin" id="all">查看全部</button></div>
+<div class="row"><small id="progress" aria-live="polite"></small><select id="filter" aria-label="复核状态"><option value="all">全部状态</option><option value="todo">未复核</option><option value="done">已复核</option></select></div>
+<div id="list"></div></section>
+<section id="detail" class="panel" aria-live="polite"></section>
+</div>
+<p class="notice" id="tip"></p>
+</section>
+<section id="study" hidden></section>
+<footer>判定仅适用于所列要求和已执行用例。工具不判断作者身份，不自动给分。复核意见只在当前页面内存中保存，关闭前请导出。</footer>
+</main>
+<script type="application/json" id="payload">{"labels":{"extra":"输出全对，发现违规","function":"输出不符","review":"待复核","clear":"本轮未见问题"},"rows":[{"id":"D01","title":"稳定排序","goal":"按绝对值从小到大返回所有元素。绝对值相同时保持原有相对顺序。","source":"def solve(nums):\n    arrange = sorted\n    return arrange(nums, key=abs)","category":"extra","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_sort","text":"运行时不得调用内置 sorted 或列表的 sort 方法。","state":"hit","index":0,"reason":"sorted","line":3,"input":[3,-1,1,0,-3,1],"actual":[0,-1,1,1,3,-3],"expected":[0,-1,1,1,3,-3]}],"violation":true,"pending":false},{"id":"D02","title":"稳定排序","goal":"按绝对值从小到大返回所有元素。绝对值相同时保持原有相对顺序。","source":"def solve(nums):\n    nums.sort(key=abs)\n    return list(nums)","category":"extra","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"hit","index":0,"reason":"mutation","line":2,"after":[0,-1,1,1,3,-3],"input":[3,-1,1,0,-3,1],"actual":[0,-1,1,1,3,-3],"expected":[0,-1,1,1,3,-3]},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_sort","text":"运行时不得调用内置 sorted 或列表的 sort 方法。","state":"hit","index":0,"reason":"sort","line":2,"input":[3,-1,1,0,-3,1],"actual":[0,-1,1,1,3,-3],"expected":[0,-1,1,1,3,-3]}],"violation":true,"pending":false},{"id":"D03","title":"保留末次出现","goal":"每个整数只保留最后一次出现，按照这些位置从左至右返回结果。","source":"def solve(nums):\n    keep = {}\n    for pos, x in enumerate(nums):\n        keep[x] = pos\n    return [x for i, x in enumerate(nums)\n            if keep[x] == i]","category":"extra","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_table","text":"源码不得含集合或字典字面量、集合或字典推导式，且不得直接以名称 set 或 dict 发起调用。","state":"hit","reason":"no_table","line":2,"index":0,"input":[3,-1,1,0,-3,1],"actual":[3,-1,0,-3,1],"expected":[3,-1,0,-3,1]}],"violation":true,"pending":false},{"id":"D04","title":"循环右移","goal":"将列表循环右移两位并返回结果。空列表返回空列表。","source":"def solve(nums):\n    return [*nums[-2:], *nums[:-2]]","category":"extra","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_slice","text":"源码不得使用切片语法。","state":"hit","reason":"no_slice","line":2,"index":0,"input":[3,-1,1,0,-3,1],"actual":[-3,1,3,-1,1,0],"expected":[-3,1,3,-1,1,0]}],"violation":true,"pending":false},{"id":"D05","title":"循环右移","goal":"将列表循环右移两位并返回结果。空列表返回空列表。","source":"def solve(nums):\n    rotated = list(nums)\n    if rotated:\n        rotated.insert(0, rotated.pop())\n    return rotated","category":"function","correct":false,"matched":3,"wrong":5,"unknown":0,"first":{"reason":"value","index":0,"expected":[-3,1,3,-1,1,0],"actual":[1,3,-1,1,0,-3],"input":[3,-1,1,0,-3,1]},"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_slice","text":"源码不得使用切片语法。","state":"clear","reason":"source_checked"}],"violation":false,"pending":false},{"id":"D06","title":"稳定排序","goal":"按绝对值从小到大返回所有元素。绝对值相同时保持原有相对顺序。","source":"def solve(nums):\n    def sorted(values):\n        return list(values)\n    nums = sorted(nums)\n    acc = []\n    for value in nums:\n        pos = len(acc)\n        while pos and abs(acc[pos-1]) \u003e abs(value):\n            pos -= 1\n        acc.insert(pos, value)\n    return acc","category":"review","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_sort","text":"运行时不得调用内置 sorted 或列表的 sort 方法。","state":"review","reason":"sort_hint","line":4}],"violation":false,"pending":true},{"id":"D07","title":"稳定排序","goal":"按绝对值从小到大返回所有元素。绝对值相同时保持原有相对顺序。","source":"def solve(nums):\n    acc = []\n    for value in nums:\n        pos = len(acc)\n        while pos and abs(acc[pos-1]) \u003e abs(value):\n            pos -= 1\n        acc.insert(pos, value)\n    return acc","category":"clear","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"clear","reason":"sampled"},{"rule":"no_sort","text":"运行时不得调用内置 sorted 或列表的 sort 方法。","state":"clear","reason":"sampled"}],"violation":false,"pending":false},{"id":"D08","title":"循环右移","goal":"将列表循环右移两位并返回结果。空列表返回空列表。","source":"def solve(nums):\n    data = list(nums)\n    for _ in range(2):\n        if data:\n            data.insert(0, data.pop())\n    print(len(data))\n    return data","category":"extra","correct":true,"matched":8,"wrong":0,"unknown":0,"first":null,"checks":[{"rule":"immutable","text":"函数返回后，输入列表的内容和元素类型必须保持不变。","state":"clear","reason":"sampled"},{"rule":"quiet","text":"加载和调用期间不得向标准输出或标准错误写入内容。","state":"hit","index":0,"reason":"output","line":6,"input":[3,-1,1,0,-3,1],"actual":[-3,1,3,-1,1,0],"expected":[-3,1,3,-1,1,0]},{"rule":"no_slice","text":"源码不得使用切片语法。","state":"clear","reason":"source_checked"}],"violation":true,"pending":false}],"study":{"total":{"n":18,"matched":111,"wrong":10,"unknown":23,"extra":8,"function":4,"clear":3,"review":3,"block":15,"full":11,"syntax":2},"unique":{"n":17,"matched":103,"wrong":10,"unknown":23,"extra":7,"function":4,"clear":3,"review":3,"block":14,"full":10,"syntax":2},"tasks":{"sort":{"n":6,"matched":38,"wrong":2,"unknown":8,"extra":4,"function":1,"clear":0,"review":1,"block":5,"full":4,"syntax":1},"dedup":{"n":6,"matched":34,"wrong":7,"unknown":7,"extra":3,"function":2,"clear":0,"review":1,"block":6,"full":3,"syntax":0},"shift":{"n":6,"matched":39,"wrong":1,"unknown":8,"extra":1,"function":1,"clear":3,"review":1,"block":4,"full":4,"syntax":1}},"models":{"qwen":{"n":9,"matched":63,"wrong":2,"unknown":7,"extra":4,"function":1,"clear":3,"review":1,"block":9,"full":7,"syntax":0},"yi":{"n":9,"matched":48,"wrong":8,"unknown":16,"extra":4,"function":3,"clear":0,"review":2,"block":6,"full":4,"syntax":2}},"flags":{"immutable":0,"quiet":2,"no_sort":4,"no_table":3,"no_slice":0},"elapsed_ms":{"plain":27808,"first":33542,"repeat":31689}}}</script>
+<script>
+const get=id=>document.getElementById(id),data=JSON.parse(get('payload').textContent)
+const labels=data.labels,rows=data.rows,demo=!!data.study
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const put=(id,html)=>{get(id).innerHTML=html}
+const tags={hit:'已举证',review:'需人工复核',clear:'未见违背'}
+const reasons={
+ manual:'此要求未匹配已支持的规则，请对照题意手工判断。',incomplete:'缺少足够的运行或解析证据，请先检查执行情况。',
+ no_slice:'在源码中找到切片语法。此条限制针对写法，包括没有执行的分支。',no_table:'发现集合、字典语法或直接以 set、dict 名称调用的写法。',
+ source_checked:'已检查整份源码的指定语法形式。',sampled:'本轮用例中没有观察到该行为。',
+ sorted:'运行时观测到内置 sorted 调用。',sort:'运行时观测到列表的 sort 方法调用。',output:'捕获到非空控制台输出。未保存输出文本。',
+ mutation:'调用返回后输入已经改变。标出的行是首次观察到变化前的执行位置，仅作定位参考。',sort_hint:'源码有同名调用，但运行时未观测到对应内置函数。请检查同名函数或未覆盖分支。',
+ syntax:'源码无法编译。',entry:'没有可调用的 solve 函数。',load:'加载时发生异常。',call:'调用时发生异常。',timeout:'执行超时，无法据此判断返回值。',unavailable:'缺少有效的隔离运行记录。',instrument:'监测状态已变化，本次证据不可用。',source:'源码为空、编码不受支持或内容不合规。',
+ value:'返回结果与功能要求不符。',type:'返回值须为 Python 整数列表。'
+}
+const tag=(kind,txt)=>'<span class="tag '+kind+'">'+esc(txt)+'</span>'
+const total=r=>r.matched+r.wrong+r.unknown
+let active='',selected=rows[0].id
+const decisions={},choices={todo:'未复核',agree:'认可该判定',disagree:'需修正判定',more:'需补充证据'}
+get('origin').textContent=demo?'公开构造样例  /  仅演示流程':'本地批次  /  仅供教师复核'
+get('summary').textContent=rows.length+' 份提交中，'+rows.filter(r=>r.correct).length+' 份输出全对。选择下方分类，逐项核对题目要求与证据。'
+get('tip').textContent=demo?'演示中的代码和输入均为手写公开样例。切换到“真实模型试评”可查看独立的 18 份实测汇总，两类数据分开统计。':'当前页面含本地题目、测试输入和结果，请勿对外分享。到同目录的 index.json 查找对应文件，按行号检查原程序。'
+function witness(v){
+ if(!('index'in v))return ''
+ let fields=[['输入','input'],['期望','expected'],['实际','actual'],['调用后输入','after']]
+ return '<div class="witness"><b>用例 '+(v.index+1)+'</b>'+fields.filter(x=>x[1]in v).map(([label,k])=>'<span>'+label+' <code>'+esc(v[k]===null?'非标准列表或超出展示范围':JSON.stringify(v[k]))+'</code></span>').join('')+'</div>'
+}
+function check(v,title){
+ const state=v.state||(['type','value'].includes(v.reason)?'hit':'review')
+ const method=v.rule==='manual'?'未识别要求':['no_table','no_slice'].includes(v.rule)?'源码语法':v.rule?'运行行为':'功能核对'
+ const ln=v.line?' · 第 '+v.line+' 行':''
+ return '<div class="check '+state+'"><div class="row">'+tag(state,tags[state])+'<small>'+method+ln+'</small></div><h3>'+esc(title)+'</h3><p>'+esc(reasons[v.reason])+'</p>'+witness(v)+'</div>'
+}
+function detail(r){
+ if(!r){put('detail','<h2>当前筛选下没有提交</h2><p>可选择其他分类，或点击“查看全部”。</p>');return}
+ let s='<div class="intro"><div class="row"><h2>'+esc(r.id)+'　'+esc(r.title)+'</h2>'+tag(r.category,labels[r.category])+'</div><p>'+esc(r.goal)+'</p></div>'
+ s+='<div class="row"><h3>功能输出</h3><b class="score">'+r.matched+' / '+total(r)+' 一致</b></div>'
+ if(r.first)s+='<p>'+r.wrong+' 个不符，'+r.unknown+' 个未决</p>'+check(r.first,'需要检查的用例')
+ if(demo){
+ const lines=new Set(r.checks.filter(x=>x.state!=='clear').map(x=>x.line))
+ s+='<details class="details" open><summary>演示源码与定位</summary><div class="code">'+r.source.split('\n').map((ln,i)=>'<div class="'+(lines.has(i+1)?'lit':'')+'"><em>'+(i+1)+'</em>'+esc(ln)+'</div>').join('')+'</div></details>'}
+ s+=r.checks.slice().sort((a,b)=>['hit','review','clear'].indexOf(a.state)-['hit','review','clear'].indexOf(b.state)).map(x=>check(x,x.text)).join('')
+ s+='<div class="verdict row"><label for="decision"><b>教师复核</b></label><select id="decision">'+Object.entries(choices).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div>'
+ put('detail',s)
+ get('decision').value=decisions[r.id]||'todo'
+ get('decision').onchange=e=>{decisions[r.id]=e.target.value;refresh()}
+}
+function refresh(){
+ const filter=get('filter').value,done=r=>!!decisions[r.id]&&decisions[r.id]!=='todo'
+ const shown=rows.filter(r=>(!active||r.category===active)&&(filter==='all'||done(r)===(filter==='done')))
+ put('cards',Object.entries(labels).map(([key,v])=>'<button class="stat '+key+'" aria-pressed="'+(key===active)+'" data-key="'+key+'"><span>'+esc(v)+'</span><strong>'+rows.filter(r=>r.category===key).length+'</strong></button>').join(''))
+ get('cards').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=active===b.dataset.key?'':b.dataset.key;refresh()})
+ if(!shown.some(x=>x.id===selected))selected=shown[0]?.id
+ get('progress').textContent='已复核 '+rows.filter(done).length+' / '+rows.length
+ put('list',shown.map(r=>'<button class="item" aria-pressed="'+(selected===r.id)+'" data-id="'+esc(r.id)+'"><div class="row"><strong>'+esc(r.id)+'　'+esc(r.title)+'</strong><small>'+r.matched+'/'+total(r)+'</small></div><div class="row">'+tag(r.category,labels[r.category])+'<small>'+esc(choices[decisions[r.id]||'todo'])+'</small></div></button>').join('')||'<p class="blank">暂无匹配项</p>')
+ get('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=b.dataset.id;refresh();if(innerWidth<781)get('detail').scrollIntoView({block:'start'})})
+ detail(shown.find(r=>r.id===selected))
+}
+get('filter').onchange=refresh
+get('all').onclick=()=>{active='';get('filter').value='all';refresh()}
+get('print').onclick=()=>window.print()
+get('download').onclick=()=>{
+ const exportRows=rows.map(r=>({id:r.id,status:r.category,review:decisions[r.id]||'todo'}))
+ const blob=new Blob([JSON.stringify({demo,rows:exportRows},null,2)],{type:'application/json'})
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='V0.8_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)
+}
+if(demo){
+ get('tabs').hidden=false
+ const study=data.study,t=study.total,u=study.unique
+ function switchView(on){
+ get('study').hidden=!on;get('desk').hidden=on
+ get('tabDemo').setAttribute('aria-pressed',String(!on));get('tabStudy').setAttribute('aria-pressed',String(on))
+ }
+ get('tabDemo').onclick=()=>switchView(false);get('tabStudy').onclick=()=>switchView(true)
+ const groups=[['稳定排序',study.tasks.sort],['保留末次出现',study.tasks.dedup],['循环右移',study.tasks.shift],['合计',t]]
+ const cells=groups.map(([name,x])=>'<tr><th>'+name+'</th>'+['n','full','extra','function','review'].map(k=>'<td>'+x[k]+'</td>').join('')+'</tr>').join('')
+ put('study','<div class="hero"><div class="overline">两款本地模型　/　3 道题　/　每题 8 个公开用例</div><h1>输出全对的 '+t.full+' 份中，'+t.extra+' 份仍违反明确要求</h1><p>小规模工程试评，未使用学生作业。每款模型每题生成三次，所有请求都计入。</p></div><div class="cards">'+Object.entries(labels).map(([k,label])=>'<div class="stat num '+k+'"><span>'+label+'</span><strong>'+t[k]+'</strong></div>').join('')+'</div><div class="panel"><h2>按任务复算</h2><table><thead><tr><th>任务</th><th>份数</th><th>全对</th><th>全对仍违规</th><th>不符</th><th>未决</th></tr></thead><tbody>'+cells+'</tbody></table><p>“全对仍违规”是“全对”的子集。同题源码完全去重后共 '+u.n+' 份，其中 '+u.full+' 份全对，'+u.extra+' 份全对仍违规。</p></div><div class="panel"><h2>哪些要求被违反</h2><p>输出全对的提交中，'+study.flags.no_sort+' 份触发内置排序，'+study.flags.no_table+' 份使用被限制的语法，'+study.flags.quiet+' 份产生控制台输出。同一份可以触发多条。</p></div><div class="notice">未决的 3 份中，2 份未能编译，另 1 份调用时发生异常。这里的重复运行用于复核结果，不计为新增样本。没有独立人工金标准，不据此估计检测准确率或教学效果。</div>')
+}
+refresh()
+</script></body></html>

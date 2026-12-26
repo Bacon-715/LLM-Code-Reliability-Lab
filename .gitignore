@@ -122,3 +122,19 @@ groups.json
 !/docs/V0.7_results.md
 !/docs/V0.7_overview.svg
 !/docs/V0.7_report.html
+
+# V0.8 classroom runs and review decisions stay on the teacher's machine.
+V0.8_*
+submissions/
+classroom/
+responses/
+observations.json
+task.json
+index.json
+*_review.json
+!/V0.8_lab.py
+!/V0.8_check.py
+!/results/V0.8_counts.json
+!/docs/V0.8_report.html
+!/docs/V0.8_usage.md
+!/docs/V0.8_study.md

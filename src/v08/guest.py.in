@@ -1,0 +1,96 @@
+# This file runs only inside guest CPython. It receives source and one public/teacher input.
+import ast
+import json
+import sys
+import types
+
+source, wire = sys.argv[1:3]
+sys.argv = ["submission.py"]
+original = json.loads(wire)
+nums = list(original)
+out,err=sys.stdout,sys.stderr
+observed={"phase":"syntax","syntax":{},"calls":{},"changed_at":0}
+
+def locate(frame):
+    while frame is not None:
+        if frame.f_code.co_filename == "submission.py":
+            return frame.f_lineno
+        frame=frame.f_back
+    return 0
+
+def note(name,frame):
+    if name not in observed["calls"]:
+        observed["calls"][name]=locate(frame)
+
+class Capture:
+    def write(self,s):
+        if s:note("output",sys._getframe(1))
+        return len(s)
+    def flush(self):pass
+
+def profile(frame,event,fn):
+    if event!="c_call":return
+    if fn is sorted:
+        note("sorted",frame)
+    elif isinstance(fn,types.BuiltinFunctionType) and fn.__name__=="sort" and isinstance(fn.__self__,list):
+        note("sort",frame)
+
+def changed():
+    return nums!=original or any(type(x)is not int for x in nums)
+
+previous=0
+def trace(frame,event,arg):
+    global previous
+    if frame.f_code.co_filename!="submission.py":return None
+    if not observed["changed_at"] and changed():
+        observed["changed_at"]=previous
+    previous=frame.f_lineno
+    return trace
+
+def short_list(v):
+    if type(v)is list and len(v)<=64 and all(type(i)is int and abs(i)<=1000000 for i in v):
+        return list(v)
+    return None
+
+def record(kind,node):
+    old=observed["syntax"].get(kind)
+    if old is None or old>node.lineno:
+        observed["syntax"][kind]=node.lineno
+
+sink=Capture()
+sys.stdout=sys.stderr=sink
+try:
+    tree=ast.parse(source,filename="submission.py")
+    code=compile(tree,"submission.py","exec")
+    for node in ast.walk(tree):
+        if isinstance(node,ast.Slice):record("no_slice",node)
+        if isinstance(node,(ast.Set,ast.Dict,ast.SetComp,ast.DictComp)):record("no_table",node)
+        if isinstance(node,ast.Call):
+            fn=node.func
+            if isinstance(fn,ast.Name) and fn.id in ("dict","set"):record("no_table",node)
+            if (isinstance(fn,ast.Name) and fn.id=="sorted") or (isinstance(fn,ast.Attribute) and fn.attr=="sort"):
+                record("sort_hint",node)
+    ns={"__name__":"submission"}
+    observed["phase"]="load"
+    sys.setprofile(profile)
+    sys.settrace(trace)
+    exec(code,ns,ns)
+    observed["phase"]="entry"
+    fn=ns.get("solve")
+    if callable(fn):
+        observed["phase"]="call"
+        result=fn(nums)
+        observed["phase"]="done"
+        observed["result"]=short_list(result)
+        observed["valid_type"]=type(result)is list and all(type(x)is int for x in result)
+        observed["mutated"]=changed()
+        observed["after"]=short_list(nums)
+    observed["intact"]=sys.getprofile() is profile and sys.gettrace() is trace and sys.stdout is sink and sys.stderr is sink
+except BaseException as exc:
+    if isinstance(exc,SyntaxError):observed["line"]=exc.lineno
+finally:
+    sys.settrace(None)
+    sys.setprofile(None)
+    sys.stdout,sys.stderr=out,err
+# The boolean is a transport marker required by the earlier runner, not an answer.
+print("V01 "+json.dumps({"status":"ok","value":True,"observation":observed},separators=(",",":")))
